@@ -70,6 +70,20 @@ Hosted on GitHub. Progress is tracked in GitHub Issues; changes land via pull re
 - Orchestrator threads are ephemeral; status, decisions and results belong in the GitHub issue and
   PR, not only in the orchestrator UI.
 
+## Self-improvement (lessons, tools, skills)
+
+- Every PR that uncovers a non-obvious constraint records it with
+  `uv run python tools/lessons.py add --area <area> --trigger ... --lesson ... --change ...`. A
+  lesson needs a durable change (test, checker, tool, doc rule); otherwise open an issue instead.
+  Run `uv run python tools/lessons.py check` (also part of `make check` and CI) and keep `LESSONS.md`
+  rendered in the same PR.
+- A manual step performed twice becomes a tested script under `tools/`. A procedure that worked
+  twice becomes `skills/<name>/SKILL.md` with frontmatter (`name`, `description`), hard rules and a
+  numbered procedure, usable from any agent harness. Update the skill in the same PR that changes
+  the procedure.
+- Friday and at each milestone, review `LESSONS.md`, promote recurring lessons to tools or skills,
+  and note the review in the milestone issue.
+
 ## CI and security gates
 
 Required on every PR: lint and format (`ruff`), type check (`mypy src`), vendored rule validation,
@@ -85,7 +99,8 @@ set. GitHub secret scanning and push protection are enabled on the repository. S
 uv sync
 uv run pytest -q
 make demo        # build/demo.pack.json, build/demo.pack.md, build/ledger.jsonl
-make check       # lint, typecheck, rule validation, tests, demo pack
+make check       # lint, typecheck, rule validation, lessons check, security, tests, demo pack
+make lessons     # validate lessons.jsonl and LESSONS.md sync
 uv run attest verify-ledger build/ledger.jsonl
 ```
 

@@ -7,6 +7,7 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 | Layer | What it proves | Where |
 | --- | --- | --- |
 | Rule pack validation | 41 vendored rules across 2 packs conform to schema and rule semantics | `tools/validate.py`, `tests/test_rules.py` |
+| Lessons ledger | schema valid, 7 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
 | Applicability | effective dates, roles and risk classes filter rules correctly (`EU-GPA-*` excluded, 2026 vs 2028 dates) | `tests/test_rules.py` |
 | Evidence verification | every manifest document hash matches; a single byte change fails attestation | `tests/test_evidence.py` |
 | Checker logic | 11 checkers across EU and FINMA obligations pass on the base scenario | `tests/test_engine.py` |
@@ -22,7 +23,7 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 
 | Gate | Threshold | Current |
 | --- | --- | --- |
-| Tests | all pass | 32 passed |
+| Tests | all pass | 37 passed |
 | Coverage (branch coverage on) | >= 90% (enforced by pytest-cov with `branch = true`) | 96.27% |
 | Mutation scenarios | 17 of 17 expected statuses | 17 / 17 |
 | Vendored rules validated | 41 of 41 | 41 / 41 |
@@ -48,6 +49,18 @@ blocker.
 6. A PR whose `## QA checklist` is incomplete is not merged, even if CI is green.
 7. Weekly (and at each milestone) the QA table above is refreshed and the numbers appear in the
    milestone issue.
+8. `uv run python tools/lessons.py check` is part of `make check` and CI; `LESSONS.md` is rendered
+   in the same PR as any ledger change, and non-obvious findings get a lesson row.
+
+## Codecov
+
+Coverage is uploaded from the `test` job in `.github/workflows/ci.yml` to https://app.codecov.io/gh/glaborie/attest with the `unittests` flag. `codecov.yml` sets:
+
+- project target 90% with a 0.5% threshold
+- patch target 90% with a 0% threshold, so new code in a PR must be covered before merge
+- ignored paths: `tests`, `tools`, `scenarios`, `golden`, `build` (not product code)
+
+One-off onboarding (human, tracked in issue #18): sign in at app.codecov.io with GitHub, install the Codecov GitHub App on `glaborie/attest`, copy the repository upload token, then run `gh secret set CODECOV_TOKEN -R glaborie/attest`. Until the secret exists, CI logs a warning and skips the upload without failing. With the secret present, upload errors fail the job (`fail_ci_if_error: true`). Once `codecov/project` and `codecov/patch` appear on a PR, add both to the `main` branch protection required checks.
 
 ## Codecov
 

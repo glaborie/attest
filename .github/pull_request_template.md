@@ -10,6 +10,7 @@ Closes #
 - [ ] If a derived status changed: base-scenario assertion and new/updated row in `golden/mutations.yaml`
 - [ ] No secrets, no real client data; the demo client stays fictional
 - [ ] Docs updated in this PR (README / AGENTS / docs/QA / docs/scope / ADR as applicable)
+- [ ] Lesson recorded with `uv run python tools/lessons.py add ...` (or the PR states why there is none); `LESSONS.md` rendered
 - [ ] Rebased on `origin/main` and `make check` re-run after rebase
 - [ ] No human-review path touched, or `needs-human-review` label applied and merge left to Guillaume
 

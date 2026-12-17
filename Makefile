@@ -1,4 +1,4 @@
-.PHONY: demo report test coverage security lint format typecheck validate-rules check clean
+.PHONY: demo report test coverage security lessons lint format typecheck validate-rules check clean
 
 demo:
 	uv run attest evaluate --scenario scenarios/demo-bank-cv-screening --out build/demo
@@ -24,7 +24,10 @@ typecheck:
 validate-rules:
 	uv run python tools/validate.py
 
-check: lint typecheck validate-rules security test demo
+lessons:
+	uv run python tools/lessons.py check
+
+check: lint typecheck validate-rules lessons security test demo
 
 clean:
 	rm -rf build .pytest_cache .ruff_cache .mypy_cache coverage.json coverage.xml
