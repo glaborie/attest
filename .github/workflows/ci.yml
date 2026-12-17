@@ -46,7 +46,7 @@ jobs:
 
       - name: Warn when Codecov token is missing
         if: env.CODECOV_TOKEN == ''
-        run: echo "::warning::CODECOV_TOKEN secret is not set; Codecov upload skipped (see docs/QA.md, issue #18)"
+        run: echo "::warning::CODECOV_TOKEN secret is not set; Codecov upload skipped (see docs/QA.md, issue 18)"
 
       - name: Upload coverage to Codecov
         if: env.CODECOV_TOKEN != ''
