@@ -12,6 +12,7 @@ Generated from `lessons/lessons.jsonl` by `tools/lessons.py render`. Do not edit
 | L-0006 | 2026-12-17 | ci | Gate third-party integrations on secret presence with an explicit warning and track onboarding as its own issue; never leave a silently disabled step. | ci.yml warns when CODECOV_TOKEN is empty and uploads with fail_ci_if_error once it exists; onboarding is issue #18. (#17 #19) |
 | L-0007 | 2026-12-17 | ci | Never put an unquoted hash in a YAML plain scalar. Quote the run command or keep hashes out of messages. | Codecov warning message drops the hash; this lesson row; make check covers the lessons ledger. (#19 #21) |
 | L-0008 | 2026-12-17 | ci | Prefer tokenless OIDC uploads for public repos with the Codecov app connected: nothing to store, rotate or leak. Keep a token path only where OIDC is unavailable. | test job grants id-token: write and codecov-action v7 uses use_oidc: true, skipping fork PRs; supersedes the token-gating part of L-0006. (#18 #24) |
+| L-0009 | 2026-12-17 | ci | The project status appears only after the default branch has a coverage report. Merge onboarding, let the push build upload the baseline, then add codecov/project to required checks; requiring it before the baseline locks every PR. | codecov/patch added to required checks now; codecov/project tracked in issue #18 and added after the main push upload; docs/QA.md records the sequence. (#18 #25) |
 
 ## How to add a lesson
 

@@ -7,7 +7,7 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 | Layer | What it proves | Where |
 | --- | --- | --- |
 | Rule pack validation | 41 vendored rules across 2 packs conform to schema and rule semantics | `tools/validate.py`, `tests/test_rules.py` |
-| Lessons ledger | schema valid, 8 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
+| Lessons ledger | schema valid, 9 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
 | Applicability | effective dates, roles and risk classes filter rules correctly (`EU-GPA-*` excluded, 2026 vs 2028 dates) | `tests/test_rules.py` |
 | Evidence verification | every manifest document hash matches; a single byte change fails attestation | `tests/test_evidence.py` |
 | Checker logic | 11 checkers across EU and FINMA obligations pass on the base scenario | `tests/test_engine.py` |
@@ -30,7 +30,7 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 | Bandit findings | 0 | 0 |
 | Known vulnerable dependencies | 0 | 0 |
 | Demo pack | deterministic digest, ledger verifies | `attest-demo-bank-cv-screening-9007cb43` |
-| Codecov | config valid; project and patch targets 90% | tokenless OIDC upload; activation and required checks tracked in issue #18 |
+| Codecov | project and patch targets 90% | active 2026-12-17 via OIDC; 97.54% line coverage reported; `codecov/patch` required; `codecov/project` after the `main` baseline (issue #18) |
 
 These numbers are updated in the same PR whenever the suite changes. A stale QA table is a review
 blocker.
@@ -60,7 +60,7 @@ Coverage is uploaded from the `test` job in `.github/workflows/ci.yml` to https:
 - patch target 90% with a 0% threshold, so new code in a PR must be covered before merge
 - ignored paths: `tests`, `tools`, `scenarios`, `golden`, `build` (not product code)
 
-The upload is tokenless: the `test` job requests a GitHub OIDC token (`permissions: id-token: write` with `codecov-action` `use_oidc: true`), the same pattern as `glaborie/citadel`, so there is no Codecov token to store or leak. Fork PRs are skipped because the OIDC identity belongs to this repository. Upload errors fail the job (`fail_ci_if_error: true`). Onboarding (tracked in issue #18): the repository must be active on app.codecov.io with the Codecov GitHub App installed on `glaborie/attest`; once the first upload lands and `codecov/project` and `codecov/patch` appear on a PR, add both to the `main` branch protection required checks.
+The upload is tokenless: the `test` job requests a GitHub OIDC token (`permissions: id-token: write` with `codecov-action` `use_oidc: true`), the same pattern as `glaborie/citadel`, so there is no Codecov token to store or leak. Fork PRs are skipped because the OIDC identity belongs to this repository. Upload errors fail the job (`fail_ci_if_error: true`). Active since 2026-12-17: the first OIDC upload from the `test` job activated `glaborie/attest` on app.codecov.io and reported 97.54% line coverage (448 lines, 437 hit; pytest reports 96.27% with branch coverage on). `codecov/patch` posts on PRs and is a required check on `main`. `codecov/project` needs a baseline report on the default branch, which the first push to `main` after merge produces; add it to the required checks then (tracked in issue #18).
 
 ## CI gates required on every PR
 
