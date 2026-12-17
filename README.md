@@ -21,7 +21,7 @@
 | Retrieval | SQLite FTS5 BM25 over 41 rules on 80 golden questions: recall@5 0.975, top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 |
 | Demo UI | read-only FastAPI + Jinja2 page for one scenario, vendored HTMX (no CDN), 39 obligations with status chips and drill-down, query/partial filters, downloads and ledger verification |
 | Evaluation gate | verdict accuracy 1.0 (56/56: 39 base + 17 mutations), recall@5 0.975 (80 questions), citation precision 1.0, hallucinated citations 0, abstention 1.0 (7 missing), p50 16.22 ms, cost 0 USD (stub); gated in make check and CI |
-| Lessons ledger | 17 lessons validated and `LESSONS.md` rendered in sync by CI |
+| Lessons ledger | 18 lessons validated and `LESSONS.md` rendered in sync by CI |
 | Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
 
 Every PR from this repository runs the same gates plus dependency review and a tokenless Codecov upload via GitHub OIDC; `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.

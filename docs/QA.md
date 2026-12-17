@@ -13,7 +13,7 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 | Retrieval | FTS5 BM25 over 41 rules scores 80 golden questions at recall@5 0.975 (floor 0.95), top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 | `src/attest/retrieval.py`, `tests/test_retrieval.py` |
 | Citation validation | sentence-level claims with valid rule id and evidence path kept; unknown rule ids, rules outside the pack, mismatched evidence paths and uncited claims drop the sentence; kept text re-validates with zero hallucinated ids | `src/attest/citations.py`, `tests/test_citations.py` |
 | Golden questions | 80 obligation questions: two phrasings for each of 39 applicable rules plus two cross-rule; labels valid, no rule ids or article numbers in prompts | `golden/obligation_questions.jsonl`, `tests/test_golden_questions.py` |
-| Lessons ledger | schema valid, 17 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
+| Lessons ledger | schema valid, 18 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
 | Applicability | effective dates, roles and risk classes filter rules correctly (`EU-GPA-*` excluded, 2026 vs 2028 dates) | `tests/test_rules.py` |
 | Evidence verification | every manifest document hash matches; a single byte change fails attestation | `tests/test_evidence.py` |
 | Checker logic | 11 checkers across EU and FINMA obligations pass on the base scenario | `tests/test_engine.py` |

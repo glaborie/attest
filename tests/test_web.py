@@ -104,7 +104,7 @@ def test_home_renders_summary_counts_obligations_narrative_and_ledger(
     assert 'href="http' not in html_text
     assert 'src="//' not in html_text
     assert 'href="//' not in html_text
-    assert "https://www.finma.ch" in html_text  # source citation text, not a loaded asset
+    assert "finma-aufsichtsmitteilung" in html_text  # source citation text, not a loaded asset
     assert 'aria-label="Filter obligations by status"' in html_text
     assert 'aria-current="page"' in html_text
 
