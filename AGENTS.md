@@ -111,6 +111,9 @@ uv run attest verify-ledger build/ledger.jsonl
 - Statuses are derived, never hand-written: checkers return criteria; the engine derives
   `proven_by_scan`, `attested_by_document`, `gap`, `missing` or `not_applicable`.
 - A document counts only when its sha256 matches `evidence-manifest.yaml` and the signer is named.
+- Narrative claims cite `[RULE-ID]` or `[RULE-ID](evidence/path)`; `validate_claims` drops any
+  sentence whose citations do not resolve to a pack finding and its own evidence, and kept text
+  must re-validate clean (zero hallucinated ids, zero dropped claims).
 - `content_digest` must stay deterministic: no timestamps or random ids inside the digested payload.
 - The demo client (Alpenrose Bank AG, fictional) is fictional. Keep the disclaimer in every pack.
 
