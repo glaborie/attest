@@ -1,0 +1,67 @@
+<p class="muted filter-status" id="filter-status" aria-live="polite">Showing {{ findings|length }} of {{ total }} obligations{% if selected != "all" %} &middot; filter: {{ status_labels[selected] }}{% endif %}.</p>
+{% if findings %}
+<ul class="findings">
+  {% for f in findings %}
+  <li>
+    <article class="finding" id="finding-{{ f.rule_id }}" data-status="{{ f.status.value }}">
+      <header class="finding-head">
+        <span class="chip status-{{ f.status.value }}">{{ status_labels[f.status.value] }}</span>
+        <h3><span class="rule-id">{{ f.rule_id }}</span> {{ f.title }}</h3>
+      </header>
+      <p class="finding-meta"><span>{{ f.provision }}</span>{% if f.instrument %} &middot; <span>{{ f.instrument }}</span>{% endif %} &middot; <span>{{ f.ruleset }}</span> &middot; severity {{ f.severity }}</p>
+      <p class="reason">{{ f.reason }}</p>
+      {% if f.status.value == "missing" %}
+      <p class="callout callout-missing"><strong>Missing evidence.</strong> No machine check result and no signed document cover this obligation. It is reported as missing, not passed.</p>
+      {% elif f.status.value == "gap" %}
+      <p class="callout callout-gap"><strong>Gap.</strong> A machine check failed, so this obligation is not evidenced.</p>
+      {% elif f.status.value == "not_applicable" %}
+      <p class="callout"><strong>Not applicable.</strong> Out of scope for this system; no evidence is claimed.</p>
+      {% endif %}
+      <details>
+        <summary>Provision, checks and evidence for {{ f.rule_id }}</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>{{ f.requirement }}</p>
+          {% if f.criteria %}
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for {{ f.rule_id }}</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                {% for c in f.criteria %}
+                <tr>
+                  <th scope="row">{{ c.criterion }}</th>
+                  <td><span class="chip {{ 'chip-ok' if c.passed else 'chip-bad' }}">{{ 'Pass' if c.passed else 'Fail' }}</span></td>
+                  <td>{{ c.detail }}</td>
+                  <td>{% if c.evidence %}{% for ev in c.evidence %}<code>{{ ev }}</code>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<span class="muted">none</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% endif %}
+          {% if f.attestations %}
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            {% for a in f.attestations %}
+            <li><code>{{ a.path }}</code> &middot; {{ a.kind }} &middot; attested by {{ a.attested_by }} ({{ a.role }}) on {{ a.date }} &middot; sha256 <code class="hash">{{ a.sha256 }}</code></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          {% if f.remediation %}
+          <h4>Remediation</h4>
+          <p>{{ f.remediation }}</p>
+          {% endif %}
+          <p class="muted">Source: {{ f.source or f.provision }}{% if f.effective_date %} &middot; effective {{ f.effective_date }}{% endif %}{% if f.automatable %} &middot; automation: {{ f.automatable }}{% endif %}</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No obligations match this filter.</p>
+{% endif %}

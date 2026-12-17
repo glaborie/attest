@@ -6,13 +6,17 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
+    "fastapi>=0.115",
+    "jinja2>=3.1",
     "pydantic>=2.9",
     "pyyaml>=6.0",
+    "uvicorn>=0.32",
 ]
 
 [dependency-groups]
 dev = [
     "bandit>=1.7",
+    "httpx>=0.27",
     "jsonschema>=4.21",
     "pip-audit>=2.7",
     "mypy>=1.11",

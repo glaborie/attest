@@ -105,6 +105,7 @@ make check       # lint, typecheck, rule validation, lessons check, security, te
 make lessons     # validate lessons.jsonl and LESSONS.md sync
 make report      # write evaluation/report.json (offline stub narrator)
 make eval-gate   # fail if verdict accuracy, recall@5 or hallucinated citations break the gate
+uv run attest serve  # read-only demo at http://127.0.0.1:8000 (PORT honoured)
 uv run attest verify-ledger build/ledger.jsonl
 ```
 
@@ -120,11 +121,13 @@ uv run attest verify-ledger build/ledger.jsonl
 - Narrative claims cite `[RULE-ID]` or `[RULE-ID](evidence/path)`; `validate_claims` drops any
   sentence whose citations do not resolve to a pack finding and its own evidence, and kept text
   must re-validate clean (zero hallucinated ids, zero dropped claims).
+- The demo UI stays read-only and self-contained: GET routes only, no external CDN or remote assets, plain query links must work without JavaScript (HTMX is vendored and only an enhancement), and ledger status must be honest when the file is missing or tampered.
 - `content_digest` must stay deterministic: no timestamps or random ids inside the digested payload.
 - The demo client (Alpenrose Bank AG, fictional) is fictional. Keep the disclaimer in every pack.
 
 ## Layout
 
 `src/attest/`: `rules.py`, `evidence.py`, `checkers.py`, `evaluate.py`, `ledger.py`, `pack.py`,
-`cli.py`, `citations.py`, `retrieval.py`, `narrator.py`, `evals.py`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
+`cli.py`, `citations.py`, `retrieval.py`, `narrator.py`, `evals.py`. `src/attest/web/` holds the
+read-only FastAPI demo (`app.py`, templates, local CSS, vendored htmx). `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
 `scenarios/demo-bank-cv-screening/` is the reference fictional client.

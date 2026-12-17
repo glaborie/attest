@@ -9,10 +9,11 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 | Rule pack validation | 41 vendored rules across 2 packs conform to schema and rule semantics | `tools/validate.py`, `tests/test_rules.py` |
 | Narrative agent | stub writes one citation-valid sentence per finding; hosted provider exercised with a fake transport for success, validation filtering, retries, run/daily budgets, malformed payloads, usage persistence and key redaction; no external network | `src/attest/narrator.py`, `tests/test_narrator.py` |
 | Evaluation runner | verdict accuracy 1.0 over 39 base expectations + 17 mutations, recall@5 0.975, citation precision 1.0, hallucinated citations 0, abstention 1.0 over 7 missing obligations, p50 latency measured, cost 0 USD for stub; any gate regression fails `make check` and CI | `src/attest/evals.py`, `tests/test_evals.py`, `evaluation/report.json` |
+| Demo UI | read-only FastAPI app serves 39 obligations and summary counts, full-page and HTMX partial status filters, drill-down with criteria, attestation hashes and remediation, JSON/Markdown/ledger downloads, live ledger verification and tamper flags, honest missing-ledger state, 400 on unknown filters, no write routes; TestClient plus one loopback uvicorn on an ephemeral port, no external network | `src/attest/web/`, `tests/test_web.py`, `docs/ui-snapshot.html` |
 | Retrieval | FTS5 BM25 over 41 rules scores 80 golden questions at recall@5 0.975 (floor 0.95), top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 | `src/attest/retrieval.py`, `tests/test_retrieval.py` |
 | Citation validation | sentence-level claims with valid rule id and evidence path kept; unknown rule ids, rules outside the pack, mismatched evidence paths and uncited claims drop the sentence; kept text re-validates with zero hallucinated ids | `src/attest/citations.py`, `tests/test_citations.py` |
 | Golden questions | 80 obligation questions: two phrasings for each of 39 applicable rules plus two cross-rule; labels valid, no rule ids or article numbers in prompts | `golden/obligation_questions.jsonl`, `tests/test_golden_questions.py` |
-| Lessons ledger | schema valid, 16 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
+| Lessons ledger | schema valid, 18 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
 | Applicability | effective dates, roles and risk classes filter rules correctly (`EU-GPA-*` excluded, 2026 vs 2028 dates) | `tests/test_rules.py` |
 | Evidence verification | every manifest document hash matches; a single byte change fails attestation | `tests/test_evidence.py` |
 | Checker logic | 11 checkers across EU and FINMA obligations pass on the base scenario | `tests/test_engine.py` |
@@ -28,8 +29,8 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 
 | Gate | Threshold | Current |
 | --- | --- | --- |
-| Tests | all pass | 96 passed |
-| Coverage (branch coverage on) | >= 90% (enforced by pytest-cov with `branch = true`) | 97.02% |
+| Tests | all pass | 112 passed |
+| Coverage (branch coverage on) | >= 90% (enforced by pytest-cov with `branch = true`) | 97.27% |
 | Mutation scenarios | 17 of 17 expected statuses | 17 / 17 |
 | Vendored rules validated | 41 of 41 | 41 / 41 |
 | Bandit findings | 0 | 0 |
@@ -65,8 +66,10 @@ Gate: hallucinated citations must be 0, verdict accuracy must be 1.0, and recall
    updates a mutation scenario in `golden/mutations.yaml`.
 3. Coverage floor is 90% line coverage, branch coverage on. Do not lower it in a PR; raise it only in
    a dedicated PR with the numbers recorded here.
-4. No test may call the network by default. The week 2 narrative agent tests use the deterministic
+4. No test may call the network by default. The narrative agent tests use the deterministic
    offline stub; live model calls are opt-in behind an environment variable and reported separately.
+   The web demo tests use ASGI `TestClient` plus one loopback uvicorn bind on an ephemeral port;
+   no external request is made and the page loads no remote asset.
 5. No test writes outside `tmp_path` or `build/`. No fixed ports, no shared database files.
 6. A PR whose `## QA checklist` is incomplete is not merged, even if CI is green.
 7. Weekly (and at each milestone) the QA table above is refreshed and the numbers appear in the
@@ -78,6 +81,10 @@ Gate: hallucinated citations must be 0, verdict accuracy must be 1.0, and recall
 
 Default tests, CI and the offline pack run with `StubNarrator` or `HostedNarrator` wired to a fake transport; no test opens an external connection. Live mode is opt-in through `LLM_ENABLED=true` plus the `LLM_*` variables and is never set in CI. The live path is covered by unit tests around the HTTP transport (mocked `urllib.request.urlopen`), retry policy, budget guards and citation filtering. A live smoke run against a hosted endpoint is a manual step and must not be added to required CI. Provider failures never block the evidence pack: the result is `mode="unavailable"` with an empty narrative and an error string that never contains the API key.
 
+## Web demo: offline and read-only
+
+`src/attest/web/` serves one scenario (demo-bank-cv-screening) over FastAPI + Jinja2 with local CSS and vendored htmx 2.0.4 (0BSD, source URL and sha256 in `src/attest/web/static/README.md`); nothing is fetched from a CDN. Status filters are plain links (`/?status=missing`) so the page works without JavaScript; HTMX only upgrades them to a partial refresh from `/obligations?status=missing`. There are no POST, PUT, PATCH or DELETE routes. Downloads return the pack JSON with the ledger block, the pack Markdown with the latest ledger line, and a ledger summary; the ledger is read and verified live per request, shown as not recorded when the file is absent and as verification failed with errors when tampered. Tests use temp ledger paths, a temp scenario copy for the gap state, `TestClient` for all pages, and one uvicorn server bound to `127.0.0.1:0`; no external network. `docs/ui-snapshot.html` is a committed snapshot of the rendered page with CSS inlined (HTMX script removed, links need the running server); regenerate it when templates change.
+
 ## Codecov
 
 Coverage is uploaded from the `test` job in `.github/workflows/ci.yml` to https://app.codecov.io/gh/glaborie/attest with the `unittests` flag. `codecov.yml` sets:
@@ -86,7 +93,7 @@ Coverage is uploaded from the `test` job in `.github/workflows/ci.yml` to https:
 - patch target 90% with a 0% threshold, so new code in a PR must be covered before merge
 - ignored paths: `tests`, `tools`, `scenarios`, `golden`, `build` (not product code)
 
-The upload is tokenless: the `test` job requests a GitHub OIDC token (`permissions: id-token: write` with `codecov-action` `use_oidc: true`), the same pattern as `glaborie/citadel`, so there is no Codecov token to store or leak. Fork PRs are skipped because the OIDC identity belongs to this repository. Upload errors fail the job (`fail_ci_if_error: true`). Active since 2026-12-17: the first OIDC upload from the `test` job activated `glaborie/attest` on app.codecov.io and reported 97.54% line coverage (448 lines, 437 hit; pytest reports 97.02% with branch coverage on). `codecov/patch` posts on PRs and is a required check on `main`. The `main` baseline exists (commit `bf24c65`, 97.54%), but `codecov/project` still does not post: the Codecov org plan exposes patch checks and patch PR reporting only (the same applies to `glaborie/citadel` with an equivalent project target in its config). The project target stays in `codecov.yml` for a future plan change; required checks are `test`, `sast`, `codecov/patch`.
+The upload is tokenless: the `test` job requests a GitHub OIDC token (`permissions: id-token: write` with `codecov-action` `use_oidc: true`), the same pattern as `glaborie/citadel`, so there is no Codecov token to store or leak. Fork PRs are skipped because the OIDC identity belongs to this repository. Upload errors fail the job (`fail_ci_if_error: true`). Active since 2026-12-17: the first OIDC upload from the `test` job activated `glaborie/attest` on app.codecov.io and reported 97.54% line coverage (448 lines, 437 hit; pytest reports 97.27% with branch coverage on). `codecov/patch` posts on PRs and is a required check on `main`. The `main` baseline exists (commit `bf24c65`, 97.54%), but `codecov/project` still does not post: the Codecov org plan exposes patch checks and patch PR reporting only (the same applies to `glaborie/citadel` with an equivalent project target in its config). The project target stays in `codecov.yml` for a future plan change; required checks are `test`, `sast`, `codecov/patch`.
 
 ## CI gates required on every PR
 
