@@ -13,7 +13,7 @@ Hosted on GitHub. Progress is tracked in GitHub Issues; changes land via pull re
    Work only inside that worktree, reference the issue in commit messages and in the PR body
    (`Closes #N`).
 2. **Pull requests only.** Push the branch, open a PR, and let CI run. `main` is protected: PRs and
-   required checks (`test`, `sast`, plus `codecov/project` and `codecov/patch` once active) are
+   required checks (`test`, `sast`, and `codecov/patch`; plus `codecov/project` only where the Codecov plan posts it) are
    mandatory; no force-push, no bypass.
 3. **Auto-merge is allowed when CI is green**, unless the change touches a human-review path:
    - `rules/**` (obligation packs, provenance) and `golden/**`

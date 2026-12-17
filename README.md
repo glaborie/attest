@@ -10,12 +10,13 @@
 
 | Gate | Current (2026-12-17, M0) |
 | --- | --- |
-| Tests | 37 passed, coverage 96% with branches (floor 90%, enforced by pytest-cov) |
+| Tests | 40 passed, coverage 96% with branches (floor 90%, enforced by pytest-cov) |
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
-| Codecov | active since 2026-12-17: tokenless OIDC upload, 97.54% line coverage reported; project target 90% (0.5% threshold), patch target 90%; `codecov/patch` required, `codecov/project` after the `main` baseline (issue #18) |
-| Lessons ledger | 9 lessons validated and `LESSONS.md` rendered in sync by CI |
+| Codecov | active since 2026-12-17: tokenless OIDC upload, 97.54% line coverage reported; `codecov/patch` target 90% and required; the Codecov org plan posts patch checks only (project check unavailable, same as citadel) |
+| Golden questions | 80 curated pairs: 2 phrasings for each of 39 applicable rules plus 2 cross-rule; no rule ids or article numbers in questions |
+| Lessons ledger | 12 lessons validated and `LESSONS.md` rendered in sync by CI |
 | Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
 
 Every PR from this repository runs the same gates plus dependency review and a tokenless Codecov upload via GitHub OIDC; `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
