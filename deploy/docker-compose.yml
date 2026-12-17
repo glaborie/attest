@@ -1,0 +1,36 @@
+name: attest-demo
+
+services:
+  attest:
+    build:
+      context: ..
+      dockerfile: deploy/cloudrun/Dockerfile
+    image: attest-demo:local
+    ports:
+      - "${HOST_PORT:-8000}:8080"
+    environment:
+      PORT: "8080"
+      ATTEST_SCENARIO: /app/scenarios/demo-bank-cv-screening
+      ATTEST_RULES: /app/rules
+      ATTEST_LEDGER: /app/data/ledger.jsonl
+      LLM_ENABLED: "${LLM_ENABLED:-false}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_MAX_TOKENS_PER_RUN: "${LLM_MAX_TOKENS_PER_RUN:-6000}"
+      LLM_MAX_TOKENS_PER_DAY: "${LLM_MAX_TOKENS_PER_DAY:-30000}"
+      LLM_USAGE_FILE: /tmp/llm_usage.json
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).read()"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped

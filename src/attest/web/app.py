@@ -64,8 +64,16 @@ def create_app(
     ledger_path: Path | str | None = None,
 ) -> FastAPI:
     """Build the read-only app for one scenario and one ledger path."""
-    scenario = Path(scenario_dir) if scenario_dir is not None else DEFAULT_SCENARIO
-    rules = Path(rules_dir) if rules_dir is not None else DEFAULT_RULES
+    scenario = (
+        Path(scenario_dir)
+        if scenario_dir is not None
+        else Path(os.environ.get("ATTEST_SCENARIO", str(DEFAULT_SCENARIO)))
+    )
+    rules = (
+        Path(rules_dir)
+        if rules_dir is not None
+        else Path(os.environ.get("ATTEST_RULES", str(DEFAULT_RULES)))
+    )
     if ledger_path is not None:
         ledger_file = Path(ledger_path)
     else:
@@ -181,8 +189,8 @@ def create_app(
             headers={"Content-Disposition": 'attachment; filename="attest-ledger.json"'},
         )
 
-    @app.get("/healthz")
-    def healthz() -> dict[str, Any]:
+    @app.get("/health")
+    def health() -> dict[str, Any]:
         ledger = _ledger_snapshot(ledger_file)
         return {
             "ok": True,

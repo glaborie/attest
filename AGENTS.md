@@ -106,6 +106,7 @@ make lessons     # validate lessons.jsonl and LESSONS.md sync
 make report      # write evaluation/report.json (offline stub narrator)
 make eval-gate   # fail if verdict accuracy, recall@5 or hallucinated citations break the gate
 uv run attest serve  # read-only demo at http://127.0.0.1:8000 (PORT honoured)
+docker compose -f deploy/docker-compose.yml up --build  # same image as Cloud Run
 uv run attest verify-ledger build/ledger.jsonl
 ```
 
@@ -121,6 +122,7 @@ uv run attest verify-ledger build/ledger.jsonl
 - Narrative claims cite `[RULE-ID]` or `[RULE-ID](evidence/path)`; `validate_claims` drops any
   sentence whose citations do not resolve to a pack finding and its own evidence, and kept text
   must re-validate clean (zero hallucinated ids, zero dropped claims).
+- Deployment is human-reviewed: keep Cloud Run `--max-instances=1`, `--min-instances=0`, `LLM_ENABLED=false` unless a hosted key is deliberately provided, no secrets in image/env (Secret Manager only), WIF restricted to `glaborie/attest` + `refs/heads/main`, and no change to budget/IAM/public invoker without approval. Cloud Run reserves `PORT` and `/healthz`; use `/health` and let Cloud Run inject `PORT`.
 - The demo UI stays read-only and self-contained: GET routes only, no external CDN or remote assets, plain query links must work without JavaScript (HTMX is vendored and only an enhancement), and ledger status must be honest when the file is missing or tampered.
 - `content_digest` must stay deterministic: no timestamps or random ids inside the digested payload.
 - The demo client (Alpenrose Bank AG, fictional) is fictional. Keep the disclaimer in every pack.
@@ -129,5 +131,6 @@ uv run attest verify-ledger build/ledger.jsonl
 
 `src/attest/`: `rules.py`, `evidence.py`, `checkers.py`, `evaluate.py`, `ledger.py`, `pack.py`,
 `cli.py`, `citations.py`, `retrieval.py`, `narrator.py`, `evals.py`. `src/attest/web/` holds the
-read-only FastAPI demo (`app.py`, templates, local CSS, vendored htmx). `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
+read-only FastAPI demo (`app.py`, templates, local CSS, vendored htmx). `deploy/` holds the Cloud Run
+Dockerfile, bootstrap/deploy scripts, smoke check and local Compose; `docs/deploy.md` is the runbook. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
 `scenarios/demo-bank-cv-screening/` is the reference fictional client.
