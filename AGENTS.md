@@ -111,6 +111,7 @@ uv run attest verify-ledger build/ledger.jsonl
 - Statuses are derived, never hand-written: checkers return criteria; the engine derives
   `proven_by_scan`, `attested_by_document`, `gap`, `missing` or `not_applicable`.
 - A document counts only when its sha256 matches `evidence-manifest.yaml` and the signer is named.
+- Hosted inference is opt-in only; keys come from env and never appear in results or errors; budget checks precede the call and provider failure returns `mode="unavailable"` so the deterministic pack still ships.
 - Narrative claims cite `[RULE-ID]` or `[RULE-ID](evidence/path)`; `validate_claims` drops any
   sentence whose citations do not resolve to a pack finding and its own evidence, and kept text
   must re-validate clean (zero hallucinated ids, zero dropped claims).
@@ -120,5 +121,5 @@ uv run attest verify-ledger build/ledger.jsonl
 ## Layout
 
 `src/attest/`: `rules.py`, `evidence.py`, `checkers.py`, `evaluate.py`, `ledger.py`, `pack.py`,
-`cli.py`, `citations.py`, `retrieval.py`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
+`cli.py`, `citations.py`, `retrieval.py`, `narrator.py`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
 `scenarios/demo-bank-cv-screening/` is the reference fictional client.
