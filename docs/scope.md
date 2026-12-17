@@ -64,6 +64,12 @@ deployment, billing or secret change (see `AGENTS.md`, `docs/WORKFLOW.md`). READ
 updated in the same PR as the code. QA gates (tests, coverage floor, mutation scenarios, SAST, dependency
 review, ledger verification) are enumerated in `docs/QA.md` and visible in the README.
 
+### Self-improvement
+
+Each working session ends by recording any non-obvious lesson in `lessons/lessons.jsonl` (rendered to
+`LESSONS.md`) and promoting repeated procedures into `tools/` scripts or `skills/` entries. The
+weekly milestone issue notes the review.
+
 ## Definition of done
 
 A stranger opens the demo URL, sees 39 obligations with statuses, machine checks, document hashes and

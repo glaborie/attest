@@ -59,11 +59,23 @@ Suggested split for the remaining Attest work:
 | Public deploy | Cloud Run, budget cap | `deploy/**`, workflow (human review) | demo UI |
 | Report and write-up | report page, README case study, post | `docs/report.md`, README | eval runner, deploy |
 
+## Self-improvement loop
+
+1. **During a PR:** any non-obvious finding goes into `lessons/lessons.jsonl` via
+   `uv run python tools/lessons.py add`. The PR template has a checkbox; a missing lesson needs a
+   stated reason. `LESSONS.md` is regenerated in the same PR.
+2. **Tools:** repeated manual checks become scripts under `tools/`, tested in `tests/` and invoked
+   from `make check` and CI. The tools table in `tools/README.md` stays current.
+3. **Skills:** a procedure that has worked twice becomes `skills/<name>/SKILL.md` following
+   `skills/README.md`. Parallel agents load the relevant skill before acting.
+4. **Weekly and milestone review:** read `LESSONS.md`, merge duplicates, promote recurring items to
+   tools or skills, and record the review in the milestone issue.
+
 ## CI pipeline (minimum)
 
 | Job | What it enforces |
 | --- | --- |
-| `test` | ruff lint and format, mypy, rule-pack schema validation, pytest with coverage floor, demo pack and ledger verification, Codecov upload (when `CODECOV_TOKEN` is set) |
+| `test` | ruff lint and format, mypy, rule-pack schema validation, lessons ledger check, pytest with coverage floor, demo pack and ledger verification, Codecov upload (when `CODECOV_TOKEN` is set) |
 | `sast` | Bandit static analysis of `src/`, `pip-audit` on the locked environment |
 | `dependency-review` | PRs only: fails on high or critical known vulnerabilities in dependency changes |
 | CodeQL | `python` and `actions` analysis, uploaded to GitHub code scanning |

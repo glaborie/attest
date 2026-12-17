@@ -1,0 +1,20 @@
+# Lessons learned
+
+Generated from `lessons/lessons.jsonl` by `tools/lessons.py render`. Do not edit by hand.
+
+| ID | Date | Area | Lesson | Durable change |
+| --- | --- | --- | --- | --- |
+| L-0001 | 2026-12-17 | rules | Vendored packs are an explicit allow-list. A test must assert the exact pack set and rule count so an extra file cannot slip in. | tests/test_rules.py asserts 2 packs and 41 rules; rules/PROVENANCE.md names the two vendored packs. (#12) |
+| L-0002 | 2026-12-17 | qa | Chain verification must advance on the recomputed hash so one tampered entry invalidates every later link. | ledger.verify walks the expected chain; tests/test_ledger.py asserts both hash mismatch and prev_hash failure. (#12) |
+| L-0003 | 2026-12-17 | engine | A scan proves only its machine criteria. Partial and conditional rules need both a passing scan and a verified attestation; otherwise the status is missing. | ADR-0002 and evaluate.py enforce both sides; mutations datasheet_deleted_for_partial_rule and oversight_assignment_deleted_for_conditional_rule pin it. (#12) |
+| L-0004 | 2026-12-17 | qa | Never publish QA numbers before the gate has run. Refresh every headline table from measured output in the same PR. | Numbers aligned after make check; docs/QA.md makes a stale QA table a review blocker. (#12) |
+| L-0005 | 2026-12-17 | rules | Applicability is judged at the scenario as_of date. The demo uses 2028-01-15 and tests both sides of the date boundary. | scope.yaml sets as_of 2028-01-15; test_effective_dates_and_roles_are_respected checks EU-LOG-001 absent in 2026 and present in 2028. (#12) |
+| L-0006 | 2026-12-17 | ci | Gate third-party integrations on secret presence with an explicit warning and track onboarding as its own issue; never leave a silently disabled step. | ci.yml warns when CODECOV_TOKEN is empty and uploads with fail_ci_if_error once it exists; onboarding is issue #18. (#17 #19) |
+
+## How to add a lesson
+
+```bash
+uv run python tools/lessons.py add --area qa --trigger "what happened" --lesson "what to remember" --change "the durable fix" --links "#12"
+```
+
+A lesson without a durable change (test, checker, tool, doc rule) is rejected. See `docs/adr/0004-self-improvement-loop.md`.
