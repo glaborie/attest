@@ -10,15 +10,16 @@
 
 | Gate | Current (2026-12-17, M0) |
 | --- | --- |
-| Tests | 63 passed, coverage 96% with branches (floor 90%, enforced by pytest-cov) |
+| Tests | 82 passed, coverage 96% with branches (floor 90%, enforced by pytest-cov) |
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
 | Codecov | active since 2026-12-17: tokenless OIDC upload, 97.54% line coverage reported; `codecov/patch` target 90% and required; the Codecov org plan posts patch checks only (project check unavailable, same as citadel) |
 | Citation validator | claims without a valid rule id or rule-owned evidence path are dropped whole; re-validating kept text yields zero hallucinated ids |
 | Golden questions | 80 curated pairs: 2 phrasings for each of 39 applicable rules plus 2 cross-rule; no rule ids or article numbers in questions |
+| Narrative agent | offline stub deterministic and citation-valid; hosted API opt-in with token/cost budgets, retries and fail-closed unavailable result; no external network in default tests |
 | Retrieval | SQLite FTS5 BM25 over 41 rules on 80 golden questions: recall@5 0.975, top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 |
-| Lessons ledger | 14 lessons validated and `LESSONS.md` rendered in sync by CI |
+| Lessons ledger | 15 lessons validated and `LESSONS.md` rendered in sync by CI |
 | Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
 
 Every PR from this repository runs the same gates plus dependency review and a tokenless Codecov upload via GitHub OIDC; `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
@@ -26,6 +27,13 @@ Every PR from this repository runs the same gates plus dependency review and a t
 ## Self-improvement
 
 Attest keeps what it learns. `lessons/lessons.jsonl` is an append-only ledger of non-obvious findings, each with a durable change (test, checker, tool, doc rule); `LESSONS.md` is its human view and CI fails if the two drift. Repeated manual steps become tested tools under `tools/`; a procedure that works twice becomes an agent skill under `skills/`. The loop is recorded in [ADR 0004](docs/adr/0004-self-improvement-loop.md).
+
+## Narrative agent (hosted, opt-in)
+
+The deterministic evidence pack needs no model. Narrative generation has two modes:
+
+- **Stub (default in tests and CI):** `StubNarrator` writes one deterministic sentence per obligation with a valid `[RULE-ID]` or `[RULE-ID](evidence/path)` citation. No network, no cost.
+- **Hosted (opt-in):** any OpenAI-compatible `/chat/completions` endpoint with `LLM_ENABLED=true`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`. See `.env.example`; `.env` is gitignored and Cloud Run should read the key from Secret Manager. Responses pass through `validate_claims`, so invalid rule ids, mismatched evidence paths and uncited claims are dropped before rendering. Per-run and per-day token budgets are checked before the call; input/output tokens, request count, model id and estimated USD cost are recorded in `LLM_USAGE_FILE`. Timeouts and provider errors return `mode="unavailable"` with an empty narrative so the deterministic pack is still delivered.
 
 ## Why it exists
 
