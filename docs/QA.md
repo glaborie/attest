@@ -62,6 +62,16 @@ Coverage is uploaded from the `test` job in `.github/workflows/ci.yml` to https:
 
 One-off onboarding (human, tracked in issue #18): sign in at app.codecov.io with GitHub, install the Codecov GitHub App on `glaborie/attest`, copy the repository upload token, then run `gh secret set CODECOV_TOKEN -R glaborie/attest`. Until the secret exists, CI logs a warning and skips the upload without failing. With the secret present, upload errors fail the job (`fail_ci_if_error: true`). Once `codecov/project` and `codecov/patch` appear on a PR, add both to the `main` branch protection required checks.
 
+## Codecov
+
+Coverage is uploaded from the `test` job in `.github/workflows/ci.yml` to https://app.codecov.io/gh/glaborie/attest with the `unittests` flag. `codecov.yml` sets:
+
+- project target 90% with a 0.5% threshold
+- patch target 90% with a 0% threshold, so new code in a PR must be covered before merge
+- ignored paths: `tests`, `tools`, `scenarios`, `golden`, `build` (not product code)
+
+One-off onboarding (human, tracked in issue #18): sign in at app.codecov.io with GitHub, install the Codecov GitHub App on `glaborie/attest`, copy the repository upload token, then run `gh secret set CODECOV_TOKEN -R glaborie/attest`. Until the secret exists, CI logs a warning and skips the upload without failing. With the secret present, upload errors fail the job (`fail_ci_if_error: true`). Once `codecov/project` and `codecov/patch` appear on a PR, add both to the `main` branch protection required checks.
+
 ## CI gates required on every PR
 
 - `test`: ruff lint and format, mypy, rule validation, pytest with coverage floor, demo pack and
