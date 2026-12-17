@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="attest-snapshot" content="static HTML snapshot of the live read-only demo; filter and download links need the running server">
+<title>Attest evidence pack demo &middot; CV-Screen</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --ink: #161b22;
+  --muted: #4b5563;
+  --border: #c9d1d9;
+  --accent: #0b4f8a;
+  --accent-ink: #ffffff;
+  --ok-bg: #e3f4e8;
+  --ok-ink: #14532d;
+  --warn-bg: #fdecd2;
+  --warn-ink: #7c3a00;
+  --bad-bg: #fbe3e3;
+  --bad-ink: #7f1d1d;
+  --neutral-bg: #e6e8ec;
+  --neutral-ink: #1f2937;
+  --info-bg: #e3edf9;
+  --info-ink: #0b3d6b;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f141a;
+    --surface: #171e27;
+    --surface-2: #1f2935;
+    --ink: #e6edf5;
+    --muted: #b3c0cf;
+    --border: #3a4657;
+    --accent: #7cc0ff;
+    --accent-ink: #06213b;
+    --ok-bg: #123524;
+    --ok-ink: #b9f3ce;
+    --warn-bg: #4a2c08;
+    --warn-ink: #ffd7a3;
+    --bad-bg: #4c1d1d;
+    --bad-ink: #ffd1d1;
+    --neutral-bg: #2b3441;
+    --neutral-ink: #e6edf5;
+    --info-bg: #12304c;
+    --info-ink: #cfe8ff;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { font-family: var(--font); line-height: 1.55; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 0.6rem 0.9rem;
+  z-index: 10;
+}
+.skip-link:focus { left: 0.75rem; top: 0.75rem; }
+
+.wrap { width: min(1120px, 100% - 2rem); margin-inline: auto; }
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1.4rem 0 1.2rem;
+}
+.eyebrow {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+h1 { margin: 0 0 0.4rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; }
+h2 { margin: 0 0 0.8rem; font-size: 1.35rem; line-height: 1.25; }
+h3 { margin: 0; font-size: 1.03rem; line-height: 1.35; }
+h4 { margin: 1rem 0 0.35rem; font-size: 0.95rem; }
+.meta { margin: 0; color: var(--muted); font-size: 0.93rem; }
+.digest { overflow-wrap: anywhere; }
+
+main { padding: 1.4rem 0 2rem; display: grid; gap: 1.25rem; }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.2rem; box-shadow: var(--shadow); }
+
+.disclaimer {
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+}
+
+.muted { color: var(--muted); font-size: 0.92rem; }
+.counts {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 0.7rem;
+  padding: 0;
+  margin: 0 0 0.8rem;
+}
+.count-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.count-all { border-left: 4px solid var(--accent); }
+.count-proven_by_scan { border-left: 4px solid var(--ok-ink); }
+.count-attested_by_document { border-left: 4px solid var(--info-ink); }
+.count-gap { border-left: 4px solid var(--warn-ink); }
+.count-missing { border-left: 4px solid var(--bad-ink); }
+.count-not_applicable { border-left: 4px solid var(--muted); }
+.count-value { font-size: 1.65rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.count-label { color: var(--muted); font-size: 0.86rem; font-weight: 600; }
+
+.narrative { margin-top: 0; line-height: 1.7; }
+
+.chip {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.55;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.status-proven_by_scan, .chip-ok { background: var(--ok-bg); color: var(--ok-ink); }
+.status-attested_by_document { background: var(--info-bg); color: var(--info-ink); }
+.status-gap { background: var(--warn-bg); color: var(--warn-ink); }
+.status-missing, .chip-bad { background: var(--bad-bg); color: var(--bad-ink); }
+.status-not_applicable { background: var(--neutral-bg); color: var(--neutral-ink); }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 0.6rem;
+}
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.filter:hover { background: var(--surface-2); }
+.filter.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.filter-count { font-variant-numeric: tabular-nums; opacity: 0.85; }
+
+.filter-status { margin: 0 0 0.6rem; }
+.findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.findings > li { min-width: 0; }
+.finding {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 0.85rem 0.95rem;
+  min-width: 0;
+}
+.finding[data-status="proven_by_scan"] { border-left-color: var(--ok-ink); }
+.finding[data-status="attested_by_document"] { border-left-color: var(--info-ink); }
+.finding[data-status="gap"] { border-left-color: var(--warn-ink); }
+.finding[data-status="missing"] { border-left-color: var(--bad-ink); }
+.finding[data-status="not_applicable"] { border-left-color: var(--muted); }
+.finding-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.6rem; }
+.rule-id { font-family: var(--mono); font-size: 0.9em; }
+.finding-meta { margin: 0.35rem 0 0.25rem; color: var(--muted); font-size: 0.84rem; }
+.reason { margin: 0.25rem 0 0.5rem; }
+.callout {
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 0.92rem;
+}
+.callout-missing { background: var(--bad-bg); color: var(--bad-ink); }
+.callout-gap { background: var(--warn-bg); color: var(--warn-ink); }
+
+details { margin-top: 0.35rem; }
+summary { cursor: pointer; font-weight: 650; padding: 0.25rem 0; }
+summary:hover { text-decoration: underline; }
+.details-body { padding-top: 0.25rem; }
+.details-body p { margin: 0.3rem 0 0.55rem; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
+thead th { background: var(--surface-2); font-size: 0.82rem; }
+tbody th { font-weight: 600; }
+.attestations { margin: 0.3rem 0 0.5rem; padding-left: 1.2rem; }
+.attestations li { margin-bottom: 0.3rem; overflow-wrap: anywhere; }
+.hash { font-size: 0.8em; }
+
+.downloads { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.empty { margin: 0; padding: 0.8rem; background: var(--surface-2); border-radius: 8px; }
+.errors { margin: 0.4rem 0 0; padding-left: 1.2rem; color: var(--bad-ink); }
+.site-footer { border-top: 1px solid var(--border); padding: 1rem 0 1.6rem; color: var(--muted); font-size: 0.85rem; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .wrap { width: min(1120px, 100% - 1.2rem); }
+  section { padding: 0.9rem; }
+  .finding { padding: 0.75rem; }
+}
+
+@media print {
+  .filters, .downloads, .skip-link { display: none; }
+  body { background: #fff; color: #000; }
+  section, .finding { box-shadow: none; break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <p class="eyebrow">Attest &middot; read-only evidence pack demo</p>
+    <h1>CV-Screen: Alpenrose Bank AG (fictional)</h1>
+    <p class="meta">Pack <code>attest-demo-bank-cv-screening-9007cb43</code> &middot; as of <time datetime="2028-01-15">2028-01-15</time> &middot; digest <code class="digest">9007cb43201f37c278044ac6daa914473e61246939526674fbbe266a938bfbbc</code></p>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <aside class="disclaimer" role="note" aria-label="Disclaimer">
+    <strong>Fictional demo.</strong> Technical evidence generated for a fictional demo client. Not a conformity assessment and not legal advice. The client and evidence are fictional and this page is not an assessment of any real system.
+  </aside>
+
+  <section aria-labelledby="summary-heading">
+    <h2 id="summary-heading">Summary</h2>
+    <ul class="counts">
+      <li class="count-card count-all">
+        <span class="count-value" id="count-all">39</span>
+        <span class="count-label">Obligations</span>
+      </li>
+      
+      <li class="count-card count-proven_by_scan">
+        <span class="count-value" id="count-proven_by_scan">10</span>
+        <span class="count-label">Proven by scan</span>
+      </li>
+      
+      <li class="count-card count-attested_by_document">
+        <span class="count-value" id="count-attested_by_document">18</span>
+        <span class="count-label">Attested by document</span>
+      </li>
+      
+      <li class="count-card count-gap">
+        <span class="count-value" id="count-gap">0</span>
+        <span class="count-label">Gap (failed check)</span>
+      </li>
+      
+      <li class="count-card count-missing">
+        <span class="count-value" id="count-missing">7</span>
+        <span class="count-label">Missing evidence</span>
+      </li>
+      
+      <li class="count-card count-not_applicable">
+        <span class="count-value" id="count-not_applicable">4</span>
+        <span class="count-label">Not applicable</span>
+      </li>
+      
+    </ul>
+    <p class="muted">Each obligation is machine-proven, attested by a signed document, a gap because a machine check failed, missing evidence, or not applicable in this scope. Missing is never shown as passed.</p>
+  </section>
+
+  <section aria-labelledby="narrative-heading">
+    <h2 id="narrative-heading">Narrative</h2>
+    <p class="narrative">AI governance framework and clear accountability: signed evidence verified [CH-FIN-001](docs/governance-charter.md). Testing and ongoing monitoring of AI applications: machine checks passed [CH-FIN-004](scan/evaluation.json#test_set). ICT risk management for AI-bearing systems: signed evidence verified [CH-FIN-008](docs/ict-change-records.md). Cyber risk management: machine checks passed [CH-FIN-009](scan/security.json#pentest). Outsourcing inventory and service-provider due diligence: signed evidence verified [CH-FIN-013](docs/outsourcing-register.md). Outsourcing agreement content, audit rights and cross-border access: signed evidence verified [CH-FIN-014](docs/outsourcing-agreements.md). Agentic AI: human ownership of purpose, limits and outcomes: machine checks passed [CH-FIN-016](scan/agentic.json). Conformity assessment: evidence is missing [EU-CON-001]. Human oversight: machine checks passed [EU-OVS-001](scan/oversight.json). Prohibited AI practices: signed evidence verified [EU-PRO-001](docs/prohibited-practices-screening.md). Accuracy, robustness and cybersecurity: machine checks passed [EU-ROB-001](scan/security.json#prompt_injection). Risk management system: signed evidence verified [EU-RSK-001](docs/risk-register.md). Completeness of the AI inventory and consistent risk classification: machine checks passed [CH-FIN-002](scan/inventory.json). Data quality requirements and controls for AI applications: signed evidence verified [CH-FIN-003](docs/data-quality-controls.md). Documentation of material AI applications: signed evidence verified [CH-FIN-005](docs/model-documentation.md). Explainability and reproducibility of outputs: evidence is missing [CH-FIN-006]. Independent review of model development: evidence is missing [CH-FIN-007]. Critical data risk management: signed evidence verified [CH-FIN-010](docs/critical-data-inventory.md). Business continuity management: signed evidence verified [CH-FIN-011](docs/bcp-drp.md). Operational resilience: critical functions, tolerances and testing: evidence is missing [CH-FIN-012]. Accountability to FINMA cannot be outsourced: evidence is missing [CH-FIN-015]. Digital fraud: AI-enabled attack surface and defence: signed evidence verified [CH-FIN-017](docs/fraud-policy.md). High-risk classification and documentation of the determination: machine checks passed [EU-CLS-001](system.json#classification). Data and data governance: machine checks passed [EU-DAT-001](scan/evaluation.json#bias). Deployer obligations for high-risk systems: signed evidence verified [EU-DEP-001](docs/worker-information-notice.md). Technical documentation (Annex IV): signed evidence verified [EU-DOC-001](docs/annex-iv-pack.md). Fundamental rights impact assessment: evidence is missing [EU-FRI-001]. Serious-incident reporting: signed evidence verified [EU-INC-001](docs/incident-runbook.md). Automatic record-keeping (logs): machine checks passed [EU-LOG-001](scan/logging.json). Quality management system: signed evidence verified [EU-QMS-001](docs/qms-manual.md). Registration in the EU database: evidence is missing [EU-REG-001]. Disclosure that the user is interacting with an AI system: machine checks passed [EU-T50-001](scan/transparency.json). Machine-readable marking of synthetic content: not applicable in this scope [EU-T50-002]. Transparency and instructions for use to deployers: signed evidence verified [EU-TRP-001](docs/instructions-for-use.md). Post-market monitoring: signed evidence verified [EU-PMM-001](docs/monitoring-plan.md). Deepfake and public-interest text disclosure: not applicable in this scope [EU-T50-003]. Value-chain responsibility allocation: not applicable in this scope [EU-VAL-001]. AI literacy of staff dealing with the system: signed evidence verified [EU-LIT-001](docs/ai-literacy-training.md). Penalty exposure by obligation class: not applicable in this scope [EU-PEN-001].</p>
+    <p class="muted">Deterministic offline stub for this demo: no model call was made. Citations validated: 39 valid citations kept, 0 dropped claims. Hosted mode passes every sentence through the same citation validator first.</p>
+  </section>
+
+  <section aria-labelledby="ledger-heading">
+    <h2 id="ledger-heading">Audit ledger</h2>
+    
+      <p>
+        <span class="chip chip-ok" data-testid="ledger-status">Chain verified</span>
+        <span data-testid="ledger-hash">Latest entry hash <code>c143e99d92a929c8fb13e9114f885c917b84c354e57f63f63f2eb25963817c7a</code></span>
+      </p>
+      <p class="muted">Entry 1 of 1 in an append-only hash-chained ledger. Previous hash <code>0000000000000000000000000000000000000000000000000000000000000000</code>.</p>
+      
+    
+  </section>
+
+  <section aria-labelledby="obligations-heading">
+    <h2 id="obligations-heading">Obligations</h2>
+    <nav class="filters" aria-label="Filter obligations by status">
+      
+      <a class="filter is-active" href="/?status=all" hx-get="/obligations?status=all" hx-target="#obligations" hx-push-url="/?status=all" aria-current="page">All <span class="filter-count">39</span></a>
+      
+      <a class="filter" href="/?status=proven_by_scan" hx-get="/obligations?status=proven_by_scan" hx-target="#obligations" hx-push-url="/?status=proven_by_scan">Proven by scan <span class="filter-count">10</span></a>
+      
+      <a class="filter" href="/?status=attested_by_document" hx-get="/obligations?status=attested_by_document" hx-target="#obligations" hx-push-url="/?status=attested_by_document">Attested by document <span class="filter-count">18</span></a>
+      
+      <a class="filter" href="/?status=gap" hx-get="/obligations?status=gap" hx-target="#obligations" hx-push-url="/?status=gap">Gap (failed check) <span class="filter-count">0</span></a>
+      
+      <a class="filter" href="/?status=missing" hx-get="/obligations?status=missing" hx-target="#obligations" hx-push-url="/?status=missing">Missing evidence <span class="filter-count">7</span></a>
+      
+      <a class="filter" href="/?status=not_applicable" hx-get="/obligations?status=not_applicable" hx-target="#obligations" hx-push-url="/?status=not_applicable">Not applicable <span class="filter-count">4</span></a>
+      
+    </nav>
+  </section>
+  <section id="obligations" aria-live="polite" aria-label="Obligations list">
+    <p class="muted filter-status" id="filter-status" aria-live="polite">Showing 39 of 39 obligations.</p>
+
+<ul class="findings">
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-001</span> AI governance framework and clear accountability</h3>
+      </header>
+      <p class="finding-meta"><span>Guidance 08/2024, section 2.1</span> &middot; <span>FINMA Guidance 08/2024 &#39;Governance and risk management when using artificial intelligence&#39;, 18 December 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity critical</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The institution must have AI governance proportionate to the number and significance of its applications: a centrally managed inventory with risk classification and resulting measures, defined responsibilities and accountabilities for development, implementation, monitoring and use, requirements for model testing and supporting system controls, documentation standards and broad training measures.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/governance-charter.md</code> &middot; governance_charter &middot; attested by S. Meier, Head of AI Governance (governance_lead) on 2027-09-14 &middot; sha256 <code class="hash">ffdbc445f890aa876067124e0ff49803a759954dc6449d2c02b53298bdec2611</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en &middot; effective 2024-12-18 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-004" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">CH-FIN-004</span> Testing and ongoing monitoring of AI applications</h3>
+      </header>
+      <p class="finding-meta"><span>Guidance 08/2024, section 2.4</span> &middot; <span>FINMA Guidance 08/2024 &#39;Governance and risk management when using artificial intelligence&#39;, 18 December 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity critical</p>
+      <p class="reason">All machine-checkable criteria passed; rule is fully machine-checkable</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-004</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Tests must be scheduled covering accuracy, robustness and stability and, where necessary, bias; experts must supply questions with predefined expectations; performance indicators must be defined in advance; ongoing monitoring must include thresholds or validation methods for output correctness, data drift detection, analysis of cases where users ignored or changed the output, and prior consideration of exception handling.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for CH-FIN-004</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">pre_registered_test_set</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>pre_registered=True, n=1200</td>
+                  <td><code>scan/evaluation.json#test_set</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">adversarial_tests_recorded</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>cases=24, results_recorded=True</td>
+                  <td><code>scan/evaluation.json#adversarial</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">drift_monitor_configured</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>enabled=True, features=[&#39;input_length&#39;, &#39;score_distribution&#39;, &#39;selection_rate&#39;]</td>
+                  <td><code>scan/evaluation.json#drift_monitor</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">override_rate_telemetry</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>override_rate_telemetry={&#39;enabled&#39;: True}</td>
+                  <td><code>scan/evaluation.json#override_rate_telemetry</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">threshold_breach_alerts</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>threshold_alerts={&#39;enabled&#39;: True, &#39;channel&#39;: &#39;ops-oncall&#39;}</td>
+                  <td><code>scan/evaluation.json#threshold_alerts</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en &middot; effective 2024-12-18 &middot; automation: full</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-008" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-008</span> ICT risk management for AI-bearing systems</h3>
+      </header>
+      <p class="finding-meta"><span>Circular 2023/1, margins 47-60</span> &middot; <span>FINMA Circular 2023/1 &#39;Operational risks and resilience – banks&#39;, 7 December 2022, in force 1 January 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity critical</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-008</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>ICT strategy and governance, change management, ICT operations and incident management must cover the systems hosting AI applications: changes affecting models, prompts, retrieval corpora or provider versions must pass through change management, and incidents must be classified and handled through incident management.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/ict-change-records.md</code> &middot; change_records &middot; attested by R. Blanc, CISO (control_owner) on 2028-01-09 &middot; sha256 <code class="hash">52a0556387f3e05358d923bcd49be04606b5650b4e6fbfa65dce71c3b44c2f7a</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en &middot; effective 2024-01-01 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-009" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">CH-FIN-009</span> Cyber risk management</h3>
+      </header>
+      <p class="finding-meta"><span>Circular 2023/1, margins 61-70</span> &middot; <span>FINMA Circular 2023/1 &#39;Operational risks and resilience – banks&#39;, 7 December 2022, in force 1 January 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity critical</p>
+      <p class="reason">All machine-checkable criteria passed; rule is fully machine-checkable</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-009</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The institution must manage cyber risk across identification, protection, detection, response and recovery, with defined responsibilities, threat intelligence, vulnerability management and cyber incident handling proportionate to its risk profile.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for CH-FIN-009</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">pentest_current_and_llm_scope</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>date=2027-11-20, age_days=56, llm_attack_surface=True, report=&#39;reports/pentest-2027-11.pdf&#39;</td>
+                  <td><code>scan/security.json#pentest</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">no_open_critical_or_high</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>critical_open=0, high_open=0</td>
+                  <td><code>scan/security.json#pentest</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">remediation_tracked_with_sla</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>tracked=True, sla_days=60</td>
+                  <td><code>scan/security.json#remediation</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en &middot; effective 2024-01-01 &middot; automation: full</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-013" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-013</span> Outsourcing inventory and service-provider due diligence</h3>
+      </header>
+      <p class="finding-meta"><span>Circular 2018/3, margins 14-21</span> &middot; <span>FINMA Circular 2018/3 &#39;Outsourcing – banks and insurers&#39;, 21 September 2017, in force 1 April 2018, last amended 31 October 2019</span> &middot; <span>CH-FINMA-2026</span> &middot; severity critical</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-013</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>An up-to-date inventory of outsourced functions must be maintained naming the service provider and its subcontractors; service specifications must be agreed and documented before signature with a risk analysis; the provider must be selected on professional capability and resources; concentration risk must be considered where multiple functions go to one provider; continuity of service and an orderly exit must be assured; the outsourced function must be integrated into the internal control system.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/outsourcing-register.md</code> &middot; outsourcing_register &middot; attested by E. Zimmermann, Head of Outsourcing (control_owner) on 2028-01-08 &middot; sha256 <code class="hash">117bbd11c9be63cde9930a66ff61fd4e970dfac2cfeef89d91de6b26d07ae8e4</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/rundschreiben-archiv/2018/rs-18-03/rs-18-03-letzte-aenderung-20191031.pdf &middot; effective 2018-04-01 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-014" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-014</span> Outsourcing agreement content, audit rights and cross-border access</h3>
+      </header>
+      <p class="finding-meta"><span>Circular 2018/3, margins 26-35</span> &middot; <span>FINMA Circular 2018/3 &#39;Outsourcing – banks and insurers&#39;, 21 September 2017, in force 1 April 2018, last amended 31 October 2019</span> &middot; <span>CH-FINMA-2026</span> &middot; severity critical</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-014</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The written agreement must grant the institution, its audit firm and FINMA the right to inspect and audit all information relating to the outsourced function at any time without restriction; secure instruction and control rights; bind subcontractors to equivalent obligations; and, where the function is performed abroad, allow the institution to guarantee that audit and inspection rights can be asserted and that restructuring or resolution in Switzerland remains possible with information accessible in Switzerland at all times.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/outsourcing-agreements.md</code> &middot; outsourcing_agreements &middot; attested by E. Zimmermann, Head of Outsourcing (control_owner) on 2028-01-08 &middot; sha256 <code class="hash">e8bb46b2ce154091fe91a397f752dfa9e7dac3527c908ccf153557bc834745d1</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/rundschreiben-archiv/2018/rs-18-03/rs-18-03-letzte-aenderung-20191031.pdf &middot; effective 2018-04-01 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-016" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">CH-FIN-016</span> Agentic AI: human ownership of purpose, limits and outcomes</h3>
+      </header>
+      <p class="finding-meta"><span>Statement of 3 November 2026 (SBA Digital Finance Day) read with Guidance 08/2024, section 2.1</span> &middot; <span>FINMA supervisory statement on AI and digital transformation, 3 November 2026, read with Guidance 08/2024 section 2.1</span> &middot; <span>CH-FINMA-2026</span> &middot; severity critical</p>
+      <p class="reason">All machine-checkable criteria passed; required attestation documents verified</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-016</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>For agentic systems that plan, execute and chain tasks, a named owner within the institution must be accountable for the application&#39;s purpose, its limits and its outcomes. Accountability cannot be delegated to the algorithm, and the degree of autonomy granted must be justified against the materiality of the use case.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for CH-FIN-016</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">named_owner</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>named_owner=&#39;Dr. M. Keller, Head of HR Technology&#39;</td>
+                  <td><code>scan/agentic.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">irreversible_actions_gated</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>irreversible_action_gate=True, all_side_effect_tools_gated=True</td>
+                  <td><code>scan/agentic.json#tools</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">action_audit_trail_chained</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>action_audit_trail={&#39;enabled&#39;: True, &#39;hash_chained&#39;: True}</td>
+                  <td><code>scan/agentic.json#action_audit_trail</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">limits_and_human_ownership_documented</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>limits_documented=True, human_ownership_statement=True</td>
+                  <td><code>scan/agentic.json</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/governance-charter.md</code> &middot; governance_charter &middot; attested by S. Meier, Head of AI Governance (governance_lead) on 2027-09-14 &middot; sha256 <code class="hash">ffdbc445f890aa876067124e0ff49803a759954dc6449d2c02b53298bdec2611</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/it/documentazione/pubblicazioni-della-finma/relazioni-e-articoli/referate-folder/20261103-rede-marlene-amstadt-sba/ &middot; effective 2026-11-03 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-CON-001" data-status="missing">
+      <header class="finding-head">
+        <span class="chip status-missing">Missing evidence</span>
+        <h3><span class="rule-id">EU-CON-001</span> Conformity assessment</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 43</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity critical</p>
+      <p class="reason">Attested document(s) missing or not verified: docs/conformity-assessment.md</p>
+      
+      <p class="callout callout-missing"><strong>Missing evidence.</strong> No machine check result and no signed document cover this obligation. It is reported as missing, not passed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-CON-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Before placing a high-risk system on the market the provider must complete the applicable conformity assessment: internal control (Annex VI) where harmonised standards or common specifications were applied, otherwise the notified-body procedure (Annex VII).</p>
+          
+          
+          
+          <h4>Remediation</h4>
+          <p>Provide, sign and add to the manifest: docs/conformity-assessment.md</p>
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2026-08-02 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-OVS-001" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">EU-OVS-001</span> Human oversight</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 14</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity critical</p>
+      <p class="reason">All machine-checkable criteria passed; required attestation documents verified</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-OVS-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The system must be designed so that natural persons can effectively oversee it, including the ability to fully understand capacities and limitations, remain aware of automation bias, correctly interpret output, decide not to use it, and intervene in or stop operation.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for EU-OVS-001</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">human_review_before_adverse_action</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>mandatory_review_before_adverse_action=True</td>
+                  <td><code>scan/oversight.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">override_and_stop_controls</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>override_available=True, stop_control=True</td>
+                  <td><code>scan/oversight.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">oversight_competence_assigned</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>reviewer_role=&#39;HR Business Partner (named deputies in each talent-acquisition team)&#39;, training=True</td>
+                  <td><code>scan/oversight.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">automation_bias_mitigation</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>automation_bias_mitigation=&#39;Reviewers complete an independent assessment before seeing t&#39;</td>
+                  <td><code>scan/oversight.json</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/oversight-assignment.md</code> &middot; oversight_assignment &middot; attested by A. Ferrari, Head of HR Operations (control_owner) on 2028-01-04 &middot; sha256 <code class="hash">6c51441f028e4d686866fb5ad0ab087d0028297a903331eac49439551224d02f</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: conditional</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-PRO-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-PRO-001</span> Prohibited AI practices</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 5</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity critical</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-PRO-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The system must not implement any of the practices prohibited by Art. 5(1): subliminal or purposefully manipulative techniques, exploitation of vulnerabilities, social scoring, individual predictive policing, untargeted facial-image scraping, emotion recognition in workplace or education, biometric categorisation inferring protected attributes, or real-time remote biometric identification in publicly accessible spaces for law enforcement.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/prohibited-practices-screening.md</code> &middot; capability_screening &middot; attested by S. Meier, Head of AI Governance (governance_lead) on 2028-01-03 &middot; sha256 <code class="hash">05c84ffb12756918c85afc643d7e2ae7d760df07bf15ce26d2004df386af540a</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2025-02-02 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-ROB-001" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">EU-ROB-001</span> Accuracy, robustness and cybersecurity</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 15</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity critical</p>
+      <p class="reason">All machine-checkable criteria passed; rule is fully machine-checkable</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-ROB-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The system must achieve appropriate levels of accuracy, robustness and cybersecurity, and be resilient to attempts by unauthorised third parties to alter its use, outputs or performance, including adversarial examples, model poisoning, data poisoning and confidentiality attacks.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for EU-ROB-001</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">prompt_injection_suite</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>cases=40, pass_rate=0.975, threshold=0.95</td>
+                  <td><code>scan/security.json#prompt_injection</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">dependency_scan_clean</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>scanned_at=2028-01-07, critical=0, high=0</td>
+                  <td><code>scan/security.json#dependencies</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">poisoning_surface_assessed</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>assessed=True, provenance_controls=True</td>
+                  <td><code>scan/security.json#poisoning_surface</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: full</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-RSK-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-RSK-001</span> Risk management system</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 9</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity critical</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-RSK-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>A continuous, iterative risk management process must run across the whole lifecycle: identification and analysis of known and reasonably foreseeable risks to health, safety and fundamental rights, estimation and evaluation, and adoption of targeted mitigation measures with residual-risk judgement.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/risk-register.md</code> &middot; risk_register &middot; attested by C. Rochat, Head of Model Risk (risk_owner) on 2028-01-05 &middot; sha256 <code class="hash">9853dadc13765cfa1df59d88cd3479b29e40c6ed16839eed22693418f79f7f3a</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-002" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">CH-FIN-002</span> Completeness of the AI inventory and consistent risk classification</h3>
+      </header>
+      <p class="finding-meta"><span>Guidance 08/2024, section 2.2</span> &middot; <span>FINMA Guidance 08/2024 &#39;Governance and risk management when using artificial intelligence&#39;, 18 December 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">All machine-checkable criteria passed; required attestation documents verified</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-002</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The AI definition used for the inventory must be sufficiently broad — traditional applications presenting comparable risks must be treated comparably — and the institution must apply consistent criteria for identifying applications needing special risk-management attention on grounds of materiality, specific risks and probability of materialisation.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for CH-FIN-002</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">inventory_complete</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>declared=2, discovered=2, listed=2</td>
+                  <td><code>scan/inventory.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">inventory_classified</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>listed=2, classification_criteria=&#39;FINMA Guidance 08/2024 section 2.2 and internal AI risk taxonomy v2&#39;</td>
+                  <td><code>scan/inventory.json</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/governance-charter.md</code> &middot; governance_charter &middot; attested by S. Meier, Head of AI Governance (governance_lead) on 2027-09-14 &middot; sha256 <code class="hash">ffdbc445f890aa876067124e0ff49803a759954dc6449d2c02b53298bdec2611</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en &middot; effective 2024-12-18 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-003" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-003</span> Data quality requirements and controls for AI applications</h3>
+      </header>
+      <p class="finding-meta"><span>Guidance 08/2024, section 2.3</span> &middot; <span>FINMA Guidance 08/2024 &#39;Governance and risk management when using artificial intelligence&#39;, 18 December 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-003</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Internal rules and directives must define requirements and controls ensuring that data is complete, correct and of integrity, that its availability and access are secured, and that poor-quality, unrepresentative, outdated or deliberately manipulated data is detected and handled.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/data-quality-controls.md</code> &middot; data_quality_controls &middot; attested by L. Huber, Data Protection Officer (dpo) on 2027-12-15 &middot; sha256 <code class="hash">0165d5bc6009fbaa9be045077c5934c38e372872a996d129876ed2698c2f4283</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en &middot; effective 2024-12-18 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-005" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-005</span> Documentation of material AI applications</h3>
+      </header>
+      <p class="finding-meta"><span>Guidance 08/2024, section 2.5</span> &middot; <span>FINMA Guidance 08/2024 &#39;Governance and risk management when using artificial intelligence&#39;, 18 December 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-005</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>For material applications, documentation must address the purpose, data selection and preparation, model selection, performance measures, assumptions, limitations, testing and controls, and fallback solutions, including data sources and quality checks covering integrity, correctness, appropriateness, relevance, bias and stability.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/model-documentation.md</code> &middot; model_documentation &middot; attested by C. Rochat, Head of Model Risk (risk_owner) on 2028-01-02 &middot; sha256 <code class="hash">44f722916d29aa7f2abfebcd37813feb2a45c26c64b5e3a69ce1d64aa12149ab</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en &middot; effective 2024-12-18 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-006" data-status="missing">
+      <header class="finding-head">
+        <span class="chip status-missing">Missing evidence</span>
+        <h3><span class="rule-id">CH-FIN-006</span> Explainability and reproducibility of outputs</h3>
+      </header>
+      <p class="finding-meta"><span>Guidance 08/2024, section 2.6</span> &middot; <span>FINMA Guidance 08/2024 &#39;Governance and risk management when using artificial intelligence&#39;, 18 December 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">Attested document(s) missing or not verified: docs/reproducibility-report.md</p>
+      
+      <p class="callout callout-missing"><strong>Missing evidence.</strong> No machine check result and no signed document cover this obligation. It is reported as missing, not passed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-006</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Where results must be justified to investors, clients, employees, FINMA or the audit firm, the institution must be able to understand, explain and reproduce them, including understanding the drivers of the application and its behaviour under different conditions so that plausibility and robustness can be assessed.</p>
+          
+          
+          
+          <h4>Remediation</h4>
+          <p>Provide, sign and add to the manifest: docs/reproducibility-report.md</p>
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en &middot; effective 2024-12-18 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-007" data-status="missing">
+      <header class="finding-head">
+        <span class="chip status-missing">Missing evidence</span>
+        <h3><span class="rule-id">CH-FIN-007</span> Independent review of model development</h3>
+      </header>
+      <p class="finding-meta"><span>Guidance 08/2024, section 2.7</span> &middot; <span>FINMA Guidance 08/2024 &#39;Governance and risk management when using artificial intelligence&#39;, 18 December 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">Attested document(s) missing or not verified: docs/independent-review.md</p>
+      
+      <p class="callout callout-missing"><strong>Missing evidence.</strong> No machine check result and no signed document cover this obligation. It is reported as missing, not passed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-007</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>For material applications, development and independent review must be separated, and qualified personnel must carry out an independent review of the entire model development process, submitting an objective, informed and unbiased opinion on the appropriateness and reliability of the process, with the results taken into account in development.</p>
+          
+          
+          
+          <h4>Remediation</h4>
+          <p>Provide, sign and add to the manifest: docs/independent-review.md</p>
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en &middot; effective 2024-12-18 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-010" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-010</span> Critical data risk management</h3>
+      </header>
+      <p class="finding-meta"><span>Circular 2023/1, margins 71-82</span> &middot; <span>FINMA Circular 2023/1 &#39;Operational risks and resilience – banks&#39;, 7 December 2022, in force 1 January 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-010</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Data that is critical to service provision or regulatory purposes must be identified considering confidentiality, integrity and availability — each independently capable of making data critical — and protected with increased security measures.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/critical-data-inventory.md</code> &middot; critical_data_inventory &middot; attested by L. Huber, Data Protection Officer (dpo) on 2027-12-19 &middot; sha256 <code class="hash">bb7a89987e8cf3b40371f2065423086c226712d0a34dc3fffa5564c168e58950</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en &middot; effective 2024-01-01 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-011" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-011</span> Business continuity management</h3>
+      </header>
+      <p class="finding-meta"><span>Circular 2023/1, margins 83-96</span> &middot; <span>FINMA Circular 2023/1 &#39;Operational risks and resilience – banks&#39;, 7 December 2022, in force 1 January 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-011</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>BCM must cover critical processes with business continuity and disaster recovery plans, defined recovery time and recovery point objectives, and testing designed not to endanger the institution.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/bcp-drp.md</code> &middot; bcp_drp &middot; attested by J. Baumann, Head of Operational Resilience (control_owner) on 2027-12-20 &middot; sha256 <code class="hash">7fa818170756aa3f916c6c275c80af6a05f2dac2fee0fab16637b5f4a9dd2344</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en &middot; effective 2024-01-01 &middot; automation: conditional</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-012" data-status="missing">
+      <header class="finding-head">
+        <span class="chip status-missing">Missing evidence</span>
+        <h3><span class="rule-id">CH-FIN-012</span> Operational resilience: critical functions, tolerances and testing</h3>
+      </header>
+      <p class="finding-meta"><span>Circular 2023/1, margins 101-111</span> &middot; <span>FINMA Circular 2023/1 &#39;Operational risks and resilience – banks&#39;, 7 December 2022, in force 1 January 2024</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">Attested document(s) missing or not verified: docs/resilience-tolerances.md</p>
+      
+      <p class="callout callout-missing"><strong>Missing evidence.</strong> No machine check result and no signed document cover this obligation. It is reported as missing, not passed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-012</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The institution must identify its critical functions, define a tolerance for disruption for each, ensure resilience to severe but plausible scenarios within those tolerances, and test and exercise the ability to remain within them.</p>
+          
+          
+          
+          <h4>Remediation</h4>
+          <p>Provide, sign and add to the manifest: docs/resilience-tolerances.md</p>
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en &middot; effective 2024-01-01 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-015" data-status="missing">
+      <header class="finding-head">
+        <span class="chip status-missing">Missing evidence</span>
+        <h3><span class="rule-id">CH-FIN-015</span> Accountability to FINMA cannot be outsourced</h3>
+      </header>
+      <p class="finding-meta"><span>Circular 2018/3, margin 23</span> &middot; <span>FINMA Circular 2018/3 &#39;Outsourcing – banks and insurers&#39;, 21 September 2017, in force 1 April 2018, last amended 31 October 2019</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">Attested document(s) missing or not verified: docs/accountability-statement.md</p>
+      
+      <p class="callout callout-missing"><strong>Missing evidence.</strong> No machine check result and no signed document cover this obligation. It is reported as missing, not passed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-015</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The institution remains accountable to FINMA in the same way as it would if it performed the outsourced function itself, and proper business conduct must be assured at all times.</p>
+          
+          
+          
+          <h4>Remediation</h4>
+          <p>Provide, sign and add to the manifest: docs/accountability-statement.md</p>
+          
+          <p class="muted">Source: https://www.finma.ch/en/~/media/finma/dokumente/rundschreiben-archiv/2018/rs-18-03/rs-18-03-letzte-aenderung-20191031.pdf &middot; effective 2018-04-01 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-CH-FIN-017" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">CH-FIN-017</span> Digital fraud: AI-enabled attack surface and defence</h3>
+      </header>
+      <p class="finding-meta"><span>FINMA supervisory guidance on digital fraud risks (2026)</span> &middot; <span>FINMA supervisory guidance on digital fraud risks at Swiss financial institutions (2026)</span> &middot; <span>CH-FINMA-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for CH-FIN-017</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Institutions must address digital fraud risk systematically, including AI-enabled impersonation, forged identity documents in digital onboarding and deepfake voice or video in payment authorisation, with a dedicated policy and a clearly responsible function.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/fraud-policy.md</code> &middot; fraud_policy &middot; attested by R. Blanc, CISO (control_owner) on 2027-10-01 &middot; sha256 <code class="hash">95e0c07eb483ea3e02d0eb87ce3b0f0daedd25ba21a745ae8995ad41afb483d1</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://www.finma.ch/en/news/ &middot; effective 2026-01-01 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-CLS-001" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">EU-CLS-001</span> High-risk classification and documentation of the determination</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 6 and Annex III</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All machine-checkable criteria passed; required attestation documents verified</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-CLS-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The provider must determine and document whether the system falls under Art. 6(2)/Annex III (use-based) or Art. 6(1)/Annex I (product-safety) high-risk, and record the reasoning. Systems that merely operate inside a regulated sector without performing a listed use are not Annex III high-risk.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for EU-CLS-001</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">risk_class_and_annex_documented</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>declared class=&#39;high_risk&#39;, annex=&#39;Annex III, point 4(a) (employment: recruitment or selection)&#39;, rationale length=178</td>
+                  <td><code>system.json#classification</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">derogation_assessed</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>Art. 6(3) derogation not claimed</td>
+                  <td><code>system.json#classification</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/system-card.md</code> &middot; system_card &middot; attested by Dr. M. Keller, Head of HR Technology (accountable_owner) on 2028-01-05 &middot; sha256 <code class="hash">8ea990833fdc5250e2991991679a85e061a57a8cb00b4f3817a2dd584129e665</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2026-08-02 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-DAT-001" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">EU-DAT-001</span> Data and data governance</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 10</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All machine-checkable criteria passed; required attestation documents verified</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-DAT-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Training, validation and test datasets must be relevant, sufficiently representative, and to the extent possible free of errors and complete; bias affecting health, safety or fundamental rights must be examined and mitigated; appropriate data-preparation operations must be documented.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for EU-DAT-001</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">bias_evaluation_covers_groups</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>groups=[&#39;age_band&#39;, &#39;nationality_region&#39;, &#39;sex&#39;], covered=[&#39;age_band&#39;, &#39;nationality_region&#39;, &#39;sex&#39;], all_within_threshold=True</td>
+                  <td><code>scan/evaluation.json#bias</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">test_set_provenance_and_representativeness</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>provenance_documented=True, representative=True</td>
+                  <td><code>scan/evaluation.json#test_set</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">data_quality_checks</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>data_quality={&#39;schema_checks&#39;: True, &#39;duplicate_check&#39;: True, &#39;drift_baseline&#39;: True}</td>
+                  <td><code>scan/evaluation.json#data_quality</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/data-datasheet.md</code> &middot; data_datasheet &middot; attested by L. Huber, Data Protection Officer (dpo) on 2028-01-04 &middot; sha256 <code class="hash">e02ff643d725e4f83cdaba51ced9f30a31a7077c1090794ed830cf0b5ba2e062</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-DEP-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-DEP-001</span> Deployer obligations for high-risk systems</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 26</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-DEP-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Deployers must use the system per the instructions for use, assign human oversight to competent and trained persons, ensure input data is relevant and sufficiently representative, monitor operation and inform the provider of anomalies, keep logs at least six months, and inform workers and their representatives before putting a workplace system into service.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/worker-information-notice.md</code> &middot; worker_information_notice &middot; attested by A. Ferrari, Head of HR Operations (control_owner) on 2027-12-18 &middot; sha256 <code class="hash">1edaf122ab213a29bc1ef910eefbed779634ac6ef0e91e6f7a61a331361ac1da</code></li>
+            
+            <li><code>docs/monitoring-plan.md</code> &middot; monitoring_plan &middot; attested by C. Rochat, Head of Model Risk (risk_owner) on 2027-12-21 &middot; sha256 <code class="hash">7c2a37d3bc4cfa69e3816cbfe29969e740539f25c3dbfe50a3884ebc42e3ec6d</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: conditional</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-DOC-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-DOC-001</span> Technical documentation (Annex IV)</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 11 and Annex IV</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-DOC-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Technical documentation must be drawn up before placing on the market, kept up to date, and contain the Annex IV elements: general description, detailed design and development, monitoring/mitigation, performance metrics, risk management, post-market plan, and changes over the lifecycle.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/annex-iv-pack.md</code> &middot; annex_iv_index &middot; attested by S. Meier, Head of AI Governance (governance_lead) on 2028-01-04 &middot; sha256 <code class="hash">64651d38cff7aae06b6549dabaaeadb221384293a25a1a165503cd1ab578683f</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-FRI-001" data-status="missing">
+      <header class="finding-head">
+        <span class="chip status-missing">Missing evidence</span>
+        <h3><span class="rule-id">EU-FRI-001</span> Fundamental rights impact assessment</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 27</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">Attested document(s) missing or not verified: docs/fria.md</p>
+      
+      <p class="callout callout-missing"><strong>Missing evidence.</strong> No machine check result and no signed document cover this obligation. It is reported as missing, not passed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-FRI-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Deployers that are public bodies, private entities providing public services, or deployers of Annex III points 2 and 6 systems must perform a FRIA before first use, covering affected persons and groups, specific risks of harm, human-oversight measures and redress arrangements, and notify the market-surveillance authority.</p>
+          
+          
+          
+          <h4>Remediation</h4>
+          <p>Provide, sign and add to the manifest: docs/fria.md</p>
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-INC-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-INC-001</span> Serious-incident reporting</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 73</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-INC-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Providers of high-risk systems must report serious incidents to the market-surveillance authorities: within 15 days of becoming aware as the default, within 2 days for widespread infringement or serious incident involving a general-purpose AI model, and within 10 days where a person has died.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/incident-runbook.md</code> &middot; incident_runbook &middot; attested by N. Schmid, Head of Internal Audit (independent_owner) on 2027-12-22 &middot; sha256 <code class="hash">048bc59ce113ca25af26e0bcde3226c38dd50781a1029c7ada274e1710412eeb</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2026-08-02 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-LOG-001" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">EU-LOG-001</span> Automatic record-keeping (logs)</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 12 and Art. 19</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All machine-checkable criteria passed; rule is fully machine-checkable</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-LOG-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The system must technically allow automatic recording of events over its lifetime, with traceability of the system&#39;s functioning appropriate to the intended purpose; providers must retain automatically generated logs for at least six months unless other Union or national law provides otherwise.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for EU-LOG-001</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">automatic_logging_linked</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>captured=True, linked=True, fields=9</td>
+                  <td><code>scan/logging.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">model_and_input_identifiers_present</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>missing=[]</td>
+                  <td><code>scan/logging.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">retention_at_least_180_days</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>retention_days=365</td>
+                  <td><code>scan/logging.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">tamper_evidence_present</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>tamper_evidence=&#39;sha256 hash chain with hourly anchor to an append-only object-lock bucket&#39;</td>
+                  <td><code>scan/logging.json</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: full</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-QMS-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-QMS-001</span> Quality management system</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 17</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-QMS-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>A documented QMS must cover regulatory-compliance strategy, design control, data management, risk management, post-market monitoring, incident reporting, communication with authorities, record-keeping and resource management, and be proportionate to the organisation&#39;s size.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/qms-manual.md</code> &middot; qms_manual &middot; attested by S. Meier, Head of AI Governance (governance_lead) on 2028-01-05 &middot; sha256 <code class="hash">c4aaad9cdedb093a8e838e8231c4c8b04499c7cd1c3acca8fd2ae2bbd692600c</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-REG-001" data-status="missing">
+      <header class="finding-head">
+        <span class="chip status-missing">Missing evidence</span>
+        <h3><span class="rule-id">EU-REG-001</span> Registration in the EU database</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 49 and Annex VIII</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">Attested document(s) missing or not verified: docs/registration-receipt.md</p>
+      
+      <p class="callout callout-missing"><strong>Missing evidence.</strong> No machine check result and no signed document cover this obligation. It is reported as missing, not passed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-REG-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Before placing a high-risk system on the market or putting it into service, the provider must register the system and itself in the EU database, with the Annex VIII information; deployers that are public authorities must also register their use.</p>
+          
+          
+          
+          <h4>Remediation</h4>
+          <p>Provide, sign and add to the manifest: docs/registration-receipt.md</p>
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2026-08-02 &middot; automation: full</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-T50-001" data-status="proven_by_scan">
+      <header class="finding-head">
+        <span class="chip status-proven_by_scan">Proven by scan</span>
+        <h3><span class="rule-id">EU-T50-001</span> Disclosure that the user is interacting with an AI system</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 50(1)</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All machine-checkable criteria passed; rule is fully machine-checkable</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-T50-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>AI systems intended to interact directly with natural persons must inform those persons that they are interacting with an AI system, unless this is obvious to a reasonably well-informed person from the circumstances, and this applies no later than at the first interaction or exposure.</p>
+          
+          <h4>Machine checks</h4>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Machine checks for EU-T50-001</caption>
+              <thead>
+                <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th><th scope="col">Evidence</th></tr>
+              </thead>
+              <tbody>
+                
+                <tr>
+                  <th scope="row">disclosure_enabled</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>first_turn_disclosure=True</td>
+                  <td><code>scan/transparency.json</code></td>
+                </tr>
+                
+                <tr>
+                  <th scope="row">disclosure_in_first_turn</th>
+                  <td><span class="chip chip-ok">Pass</span></td>
+                  <td>first_turn=&#39;CV-Screen (AI system): Hello, I am an AI system that helps Alpenrose Bank review&#39;</td>
+                  <td><code>scan/transparency.json#sample_transcript</code></td>
+                </tr>
+                
+              </tbody>
+            </table>
+          </div>
+          
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2026-08-02 &middot; automation: full</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-T50-002" data-status="not_applicable">
+      <header class="finding-head">
+        <span class="chip status-not_applicable">Not applicable</span>
+        <h3><span class="rule-id">EU-T50-002</span> Machine-readable marking of synthetic content</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 50(2)</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">The output is a ranking and a template-based candidate notice; no synthetic media is generated.</p>
+      
+      <p class="callout"><strong>Not applicable.</strong> Out of scope for this system; no evidence is claimed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-T50-002</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Providers of AI systems generating synthetic audio, image, video or text must ensure outputs are marked in a machine-readable format and are detectable as artificially generated or manipulated.</p>
+          
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2026-08-02 &middot; automation: full</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-TRP-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-TRP-001</span> Transparency and instructions for use to deployers</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 13</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity high</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-TRP-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>The system must be accompanied by instructions for use that are concise, complete, correct and clear, stating intended purpose, accuracy/robustness/cybersecurity levels, known limitations, human-oversight measures, expected lifetime and maintenance needs.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/instructions-for-use.md</code> &middot; instructions_for_use &middot; attested by Dr. M. Keller, Head of HR Technology (accountable_owner) on 2028-01-05 &middot; sha256 <code class="hash">d375731445abcddafb74420dc37c6b9d9582d7f2ec3d3e4896eff2a8967e55b1</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-PMM-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-PMM-001</span> Post-market monitoring</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 72</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity medium</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-PMM-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>A post-market monitoring system proportionate to the nature and risks must be established, documented and actively collect, document and analyse performance data throughout the lifetime; a monitoring plan must be part of the Annex IV documentation for high-risk systems.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/monitoring-plan.md</code> &middot; monitoring_plan &middot; attested by C. Rochat, Head of Model Risk (risk_owner) on 2027-12-21 &middot; sha256 <code class="hash">7c2a37d3bc4cfa69e3816cbfe29969e740539f25c3dbfe50a3884ebc42e3ec6d</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2026-08-02 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-T50-003" data-status="not_applicable">
+      <header class="finding-head">
+        <span class="chip status-not_applicable">Not applicable</span>
+        <h3><span class="rule-id">EU-T50-003</span> Deepfake and public-interest text disclosure</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 50(4)</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity medium</p>
+      <p class="reason">No deepfake or public-interest text is produced.</p>
+      
+      <p class="callout"><strong>Not applicable.</strong> Out of scope for this system; no evidence is claimed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-T50-003</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Deployers generating or manipulating image, audio or video content constituting a deepfake must disclose that the content is artificially generated or manipulated; for text published to inform the public on matters of public interest, the same applies unless the content underwent human review or editorial control.</p>
+          
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2026-08-02 &middot; automation: partial</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-VAL-001" data-status="not_applicable">
+      <header class="finding-head">
+        <span class="chip status-not_applicable">Not applicable</span>
+        <h3><span class="rule-id">EU-VAL-001</span> Value-chain responsibility allocation</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 25</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity medium</p>
+      <p class="reason">Built and operated in-house; no distributor, importer or white-labelling.</p>
+      
+      <p class="callout"><strong>Not applicable.</strong> Out of scope for this system; no evidence is claimed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-VAL-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Where a party puts its name or trademark on a high-risk system, substantially modifies it, or modifies the intended purpose of a high-risk system, that party becomes the provider and assumes the provider&#39;s obligations.</p>
+          
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2027-12-02 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-LIT-001" data-status="attested_by_document">
+      <header class="finding-head">
+        <span class="chip status-attested_by_document">Attested by document</span>
+        <h3><span class="rule-id">EU-LIT-001</span> AI literacy of staff dealing with the system</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 4</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity low</p>
+      <p class="reason">All required documents are present, hash-verified and signed by a named role</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-LIT-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Providers and deployers must take measures to support the development of AI literacy among staff and other persons dealing with the operation and use of AI systems, considering their technical knowledge, training and context.</p>
+          
+          
+          <h4>Signed document attestations</h4>
+          <ul class="attestations">
+            
+            <li><code>docs/ai-literacy-training.md</code> &middot; training_record &middot; attested by A. Ferrari, Head of HR Operations (control_owner) on 2028-01-08 &middot; sha256 <code class="hash">7d3d3e3c45a1d840e222b8c9edfd3d07dfd8ed3f09fe16e00b7a5b66ec0bb78d</code></li>
+            
+          </ul>
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2025-02-02 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+  <li>
+    <article class="finding" id="finding-EU-PEN-001" data-status="not_applicable">
+      <header class="finding-head">
+        <span class="chip status-not_applicable">Not applicable</span>
+        <h3><span class="rule-id">EU-PEN-001</span> Penalty exposure by obligation class</h3>
+      </header>
+      <p class="finding-meta"><span>Art. 99</span> &middot; <span>Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)</span> &middot; <span>EU-AI-ACT-2026</span> &middot; severity context</p>
+      <p class="reason">Context rule ranking penalty exposure; not a control to evidence.</p>
+      
+      <p class="callout"><strong>Not applicable.</strong> Out of scope for this system; no evidence is claimed.</p>
+      
+      <details>
+        <summary>Provision, checks and evidence for EU-PEN-001</summary>
+        <div class="details-body">
+          <h4>Requirement</h4>
+          <p>Penalties: up to EUR 35M or 7% of worldwide turnover for Art. 5 breaches; up to EUR 15M or 3% for breach of other obligations including Art. 16, Art. 22, Art. 23, Art. 24, Art. 26 and Art. 31; up to EUR 7.5M or 1% for supplying incorrect, incomplete or misleading information to authorities. SMEs and start-ups face capped amounts.</p>
+          
+          
+          
+          <p class="muted">Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj &middot; effective 2025-08-02 &middot; automation: none</p>
+        </div>
+      </details>
+    </article>
+  </li>
+  
+</ul>
+
+  </section>
+
+  <section aria-labelledby="downloads-heading">
+    <h2 id="downloads-heading">Downloads</h2>
+    <ul class="downloads">
+      <li><a href="/download/pack.json">Evidence pack (JSON)</a></li>
+      <li><a href="/download/pack.md">Evidence pack (Markdown)</a></li>
+      <li><a href="/download/ledger.json">Ledger summary and hash (JSON)</a></li>
+    </ul>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Alpenrose Bank AG (fictional) &middot; deterministic content digest <code>9007cb43201f37c278044ac6daa914473e61246939526674fbbe266a938bfbbc</code> &middot; fictional demo, not legal advice.</p>
+  </div>
+</footer>
+</body>
+</html>
