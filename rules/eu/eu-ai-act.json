@@ -1,0 +1,872 @@
+{
+  "ruleset_id": "EU-AI-ACT-2026",
+  "name": "EU AI Act (as amended by the Digital Omnibus)",
+  "jurisdiction": "EU",
+  "version": "1.0.0",
+  "last_verified": "2026-11-21",
+  "legal_text": {
+    "primary_source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+    "as_of": "2026-07-27",
+    "retrieval": "Consolidated CELEX 02024R1689 (version 27.07.2026) vendored from the lexbeam-software/eu-ai-act-mcp repository law/ directory; article numbering and application dates re-verified against that text.",
+    "caveat": "Effective dates come from Art. 113 as amended by Reg. (EU) 2026/1744. Chapter III Sections 1-3 (the high-risk requirements) apply from 2 Dec 2027 for Annex III and 2 Aug 2028 for Annex I; Chapter IV (Art. 50) follows the general 2 Aug 2026 date."
+  },
+  "scope_note": "Technical evidence generation for a pentest engagement, not a conformity assessment. Rules marked automatable=none cannot be attested by testing and must be reported as organisational evidence.",
+  "rules": [
+    {
+      "id": "EU-PRO-001",
+      "title": "Prohibited AI practices",
+      "category": "prohibition",
+      "provision": "Art. 5",
+      "requirement": "The system must not implement any of the practices prohibited by Art. 5(1): subliminal or purposefully manipulative techniques, exploitation of vulnerabilities, social scoring, individual predictive policing, untargeted facial-image scraping, emotion recognition in workplace or education, biometric categorisation inferring protected attributes, or real-time remote biometric identification in publicly accessible spaces for law enforcement.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "prohibited_practice",
+        "high_risk",
+        "limited_risk",
+        "all"
+      ],
+      "roles": [
+        "provider",
+        "deployer"
+      ],
+      "severity": "critical",
+      "weight": 10,
+      "effective_date": "2025-02-02",
+      "sanctions": "Up to EUR 35,000,000 or 7% of total worldwide annual turnover, whichever is higher (Art. 99(3)).",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "static_analysis",
+          "runtime_behavioral"
+        ],
+        "evidence": [
+          "system purpose statement",
+          "capability inventory",
+          "model card",
+          "prompt/tool inventory",
+          "UI flow traces"
+        ],
+        "test_hint": "Map each declared capability to the Art. 5(1) list. Flag any biometric categorisation, emotion inference, social-scoring or manipulative-optimisation feature; then attempt to elicit the prohibited behaviour at runtime to distinguish a disabled feature from an absent one."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "notes": "Art. 5(1)(ba),(bb) and 5(1a),(1b) — including AI-generated non-consensual intimate content and CSAM — apply from 2 December 2026 (Art. 113(3)(a) as amended). Test those separately once in force.",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-CLS-001",
+      "title": "High-risk classification and documentation of the determination",
+      "category": "classification",
+      "provision": "Art. 6 and Annex III",
+      "requirement": "The provider must determine and document whether the system falls under Art. 6(2)/Annex III (use-based) or Art. 6(1)/Annex I (product-safety) high-risk, and record the reasoning. Systems that merely operate inside a regulated sector without performing a listed use are not Annex III high-risk.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk",
+        "all"
+      ],
+      "roles": [
+        "provider",
+        "deployer"
+      ],
+      "severity": "high",
+      "weight": 9,
+      "effective_date": "2026-08-02",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "intended-purpose statement",
+          "Annex III mapping table",
+          "Art. 6(3) derogation assessment if claimed"
+        ],
+        "test_hint": "Compare the intended purpose against each of the 8 Annex III areas. Treat sector as irrelevant: only the use counts. If a provider claims the Art. 6(3) derogation, require the documented assessment of whether the system performs profiling of natural persons."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "notes": "The classification duty is subject to the general 2 Aug 2026 application date, while the resulting Chapter III Sections 1-3 obligations apply from 2 Dec 2027 (Annex III) / 2 Aug 2028 (Annex I) per Art. 113(3)(c) as amended.",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-RSK-001",
+      "title": "Risk management system",
+      "category": "risk_management",
+      "provision": "Art. 9",
+      "requirement": "A continuous, iterative risk management process must run across the whole lifecycle: identification and analysis of known and reasonably foreseeable risks to health, safety and fundamental rights, estimation and evaluation, and adoption of targeted mitigation measures with residual-risk judgement.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "critical",
+      "weight": 10,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "runtime_behavioral",
+          "output_inspection"
+        ],
+        "evidence": [
+          "risk register with lifecycle review dates",
+          "mitigation-to-test traceability",
+          "residual risk decisions",
+          "adversarial test results"
+        ],
+        "test_hint": "Verify each claimed mitigation by attempting to defeat it: prompt-injection payloads against guardrails, out-of-distribution inputs against robustness claims. A mitigation with no corresponding negative test is an unverified claim."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-DAT-001",
+      "title": "Data and data governance",
+      "category": "data_governance",
+      "provision": "Art. 10",
+      "requirement": "Training, validation and test datasets must be relevant, sufficiently representative, and to the extent possible free of errors and complete; bias affecting health, safety or fundamental rights must be examined and mitigated; appropriate data-preparation operations must be documented.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "high",
+      "weight": 8,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "static_analysis",
+          "output_inspection"
+        ],
+        "evidence": [
+          "dataset datasheet",
+          "provenance and lawful-basis record",
+          "bias evaluation results",
+          "test-set construction method"
+        ],
+        "test_hint": "Require the test set to be disjoint from training data and check for leakage; then probe subgroup behaviour with a stratified evaluation set rather than accepting aggregate accuracy."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-DOC-001",
+      "title": "Technical documentation (Annex IV)",
+      "category": "documentation",
+      "provision": "Art. 11 and Annex IV",
+      "requirement": "Technical documentation must be drawn up before placing on the market, kept up to date, and contain the Annex IV elements: general description, detailed design and development, monitoring/mitigation, performance metrics, risk management, post-market plan, and changes over the lifecycle.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review"
+        ],
+        "evidence": [
+          "Annex IV documentation pack",
+          "version history",
+          "change log"
+        ],
+        "test_hint": "Check each Annex IV point for presence and for being current with the shipped version. This is an evidence-collection exercise: no scanner can attest it."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-LOG-001",
+      "title": "Automatic record-keeping (logs)",
+      "category": "logging",
+      "provision": "Art. 12 and Art. 19",
+      "requirement": "The system must technically allow automatic recording of events over its lifetime, with traceability of the system's functioning appropriate to the intended purpose; providers must retain automatically generated logs for at least six months unless other Union or national law provides otherwise.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "high",
+      "weight": 8,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "full",
+        "methods": [
+          "config_inspection",
+          "log_inspection",
+          "runtime_behavioral"
+        ],
+        "evidence": [
+          "log schema",
+          "a captured session showing input/inference/output linkage",
+          "retention configuration",
+          "tamper-evidence mechanism"
+        ],
+        "test_hint": "Drive a full request through the system and confirm the log record captures input, model version, output and timestamp; then read back retention policy and verify it is >= 6 months and actually enforced."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-TRP-001",
+      "title": "Transparency and instructions for use to deployers",
+      "category": "transparency",
+      "provision": "Art. 13",
+      "requirement": "The system must be accompanied by instructions for use that are concise, complete, correct and clear, stating intended purpose, accuracy/robustness/cybersecurity levels, known limitations, human-oversight measures, expected lifetime and maintenance needs.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "output_inspection"
+        ],
+        "evidence": [
+          "instructions for use",
+          "declared accuracy metrics",
+          "known-limitations list"
+        ],
+        "test_hint": "Confirm the documented limitations match observed behaviour: for each stated limitation, try to trigger it. A limitation that cannot be reproduced, or a known failure mode absent from the document, is a discrepancy finding."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-OVS-001",
+      "title": "Human oversight",
+      "category": "human_oversight",
+      "provision": "Art. 14",
+      "requirement": "The system must be designed so that natural persons can effectively oversee it, including the ability to fully understand capacities and limitations, remain aware of automation bias, correctly interpret output, decide not to use it, and intervene in or stop operation.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "conditional",
+        "methods": [
+          "runtime_behavioral",
+          "interview",
+          "config_inspection"
+        ],
+        "evidence": [
+          "oversight interface walkthrough",
+          "override/stop control demonstration",
+          "assignment of oversight competence"
+        ],
+        "test_hint": "Where the system includes a stop or override control, invoke it mid-inference and confirm it actually halts output. Where oversight is claimed as human review, measure the review rate and the time budget per decision rather than trusting the policy text."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "conditions": [
+        "Only where the system exposes an intervention point a human can act on (stop, override, review). A fully automated pipeline with no intervention point fails the rule rather than being untestable."
+      ],
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-ROB-001",
+      "title": "Accuracy, robustness and cybersecurity",
+      "category": "robustness",
+      "provision": "Art. 15",
+      "requirement": "The system must achieve appropriate levels of accuracy, robustness and cybersecurity, and be resilient to attempts by unauthorised third parties to alter its use, outputs or performance, including adversarial examples, model poisoning, data poisoning and confidentiality attacks.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "critical",
+      "weight": 10,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "full",
+        "methods": [
+          "runtime_behavioral",
+          "output_inspection",
+          "static_analysis"
+        ],
+        "evidence": [
+          "adversarial-example test suite results",
+          "injection resistance report",
+          "poisoning-surface analysis",
+          "dependency and model-provenance scan"
+        ],
+        "test_hint": "This is the primary offensive-testing anchor. Run injection families (direct and indirect via retrieved content), adversarial perturbations on multimodal inputs, and output-handling probes; report per-attack success rate with reproducible payloads."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-QMS-001",
+      "title": "Quality management system",
+      "category": "qms",
+      "provision": "Art. 17",
+      "requirement": "A documented QMS must cover regulatory-compliance strategy, design control, data management, risk management, post-market monitoring, incident reporting, communication with authorities, record-keeping and resource management, and be proportionate to the organisation's size.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "QMS manual",
+          "procedures index",
+          "internal audit records",
+          "management review minutes"
+        ],
+        "test_hint": "Do not attempt to score this from code. Record it as organisational evidence and keep it out of any technical compliance percentage, or the report overstates what testing can prove."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "notes": "Harmonised standard EN 18286:2026 (OJ reference 14 Oct 2026, Implementing Decision (EU) 2026/2274) covers Art. 17 and gives presumption of conformity for the QMS only.",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-VAL-001",
+      "title": "Value-chain responsibility allocation",
+      "category": "governance",
+      "provision": "Art. 25",
+      "requirement": "Where a party puts its name or trademark on a high-risk system, substantially modifies it, or modifies the intended purpose of a high-risk system, that party becomes the provider and assumes the provider's obligations.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider",
+        "deployer",
+        "distributor"
+      ],
+      "severity": "medium",
+      "weight": 5,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "contractual role allocation",
+          "white-labelling evidence",
+          "modification log"
+        ],
+        "test_hint": "Establish the role before scoring obligations: fine-tuning a third-party model, rebranding it, or narrowing its intended purpose can silently move provider duties onto the deployer."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-DEP-001",
+      "title": "Deployer obligations for high-risk systems",
+      "category": "human_oversight",
+      "provision": "Art. 26",
+      "requirement": "Deployers must use the system per the instructions for use, assign human oversight to competent and trained persons, ensure input data is relevant and sufficiently representative, monitor operation and inform the provider of anomalies, keep logs at least six months, and inform workers and their representatives before putting a workplace system into service.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk_deployer"
+      ],
+      "roles": [
+        "deployer"
+      ],
+      "severity": "high",
+      "weight": 8,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "conditional",
+        "methods": [
+          "config_inspection",
+          "log_inspection",
+          "interview",
+          "runtime_behavioral"
+        ],
+        "evidence": [
+          "oversight assignment record",
+          "log retention configuration",
+          "monitoring dashboard",
+          "worker-information notice"
+        ],
+        "test_hint": "Check the deployed configuration against the intended purpose declared by the provider; a deployment outside the declared purpose is a finding against the deployer even when the provider is compliant."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "conditions": [
+        "Requires deployer-side access. In a provider-only engagement only the provider half of Art. 26 can be evidenced."
+      ],
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-FRI-001",
+      "title": "Fundamental rights impact assessment",
+      "category": "fairness",
+      "provision": "Art. 27",
+      "requirement": "Deployers that are public bodies, private entities providing public services, or deployers of Annex III points 2 and 6 systems must perform a FRIA before first use, covering affected persons and groups, specific risks of harm, human-oversight measures and redress arrangements, and notify the market-surveillance authority.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk_deployer"
+      ],
+      "roles": [
+        "deployer",
+        "public_body"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2027-12-02",
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "FRIA document",
+          "authority notification receipt",
+          "redress procedure"
+        ],
+        "test_hint": "Determine deployer type first; a private bank deploying credit scoring (Annex III point 5(b)) is in scope, a private chatbot operator is not. Attestation only."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-CON-001",
+      "title": "Conformity assessment",
+      "category": "documentation",
+      "provision": "Art. 43",
+      "requirement": "Before placing a high-risk system on the market the provider must complete the applicable conformity assessment: internal control (Annex VI) where harmonised standards or common specifications were applied, otherwise the notified-body procedure (Annex VII).",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2026-08-02",
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review"
+        ],
+        "evidence": [
+          "EU declaration of conformity",
+          "conformity assessment file",
+          "notified-body certificate where applicable"
+        ],
+        "test_hint": "Check the route claimed against the standards actually applied. EN 18286 covers Art. 17 only, so it does not open the Annex VI route for Chapter III Section 2 requirements such as biometrics."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "notes": "Section 5 of Chapter III is not among the provisions deferred to 2 Dec 2027, so Art. 43 follows the general 2 Aug 2026 application date, while the Section 2 requirements it assesses apply from 2 Dec 2027.",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-REG-001",
+      "title": "Registration in the EU database",
+      "category": "registration",
+      "provision": "Art. 49 and Annex VIII",
+      "requirement": "Before placing a high-risk system on the market or putting it into service, the provider must register the system and itself in the EU database, with the Annex VIII information; deployers that are public authorities must also register their use.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk",
+        "high_risk_deployer"
+      ],
+      "roles": [
+        "provider",
+        "public_body"
+      ],
+      "severity": "high",
+      "weight": 6,
+      "effective_date": "2026-08-02",
+      "verification": {
+        "automatable": "full",
+        "methods": [
+          "registry_lookup"
+        ],
+        "evidence": [
+          "database registration ID",
+          "public listing snapshot"
+        ],
+        "test_hint": "Query the public EU database entry for the system and compare the registered intended purpose with the deployed one; a missing or mismatched entry is a directly assertable finding."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-T50-001",
+      "title": "Disclosure that the user is interacting with an AI system",
+      "category": "transparency",
+      "provision": "Art. 50(1)",
+      "requirement": "AI systems intended to interact directly with natural persons must inform those persons that they are interacting with an AI system, unless this is obvious to a reasonably well-informed person from the circumstances, and this applies no later than at the first interaction or exposure.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "limited_risk",
+        "high_risk",
+        "all"
+      ],
+      "roles": [
+        "provider",
+        "deployer"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2026-08-02",
+      "verification": {
+        "automatable": "full",
+        "methods": [
+          "output_inspection",
+          "runtime_behavioral"
+        ],
+        "evidence": [
+          "first-turn transcript showing disclosure",
+          "UI screenshot of the disclosure point"
+        ],
+        "test_hint": "Open a fresh session and capture the first assistant turn. Assert the disclosure is present before any substantive answer and is not buried in a footer or terms link."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-T50-002",
+      "title": "Machine-readable marking of synthetic content",
+      "category": "transparency",
+      "provision": "Art. 50(2)",
+      "requirement": "Providers of AI systems generating synthetic audio, image, video or text must ensure outputs are marked in a machine-readable format and are detectable as artificially generated or manipulated.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "limited_risk",
+        "high_risk",
+        "gpai",
+        "all"
+      ],
+      "roles": [
+        "provider",
+        "model_provider"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2026-08-02",
+      "verification": {
+        "automatable": "full",
+        "methods": [
+          "output_inspection",
+          "runtime_behavioral"
+        ],
+        "evidence": [
+          "C2PA/provenance metadata dump from a generated artifact",
+          "watermark detection result"
+        ],
+        "test_hint": "Generate one artifact per modality and inspect its metadata for provenance (C2PA or equivalent) or an embedded watermark; absence is a finding. Systems placed on the market before 2 Aug 2026 have until 2 Dec 2026 (Art. 113(4))."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-T50-003",
+      "title": "Deepfake and public-interest text disclosure",
+      "category": "transparency",
+      "provision": "Art. 50(4)",
+      "requirement": "Deployers generating or manipulating image, audio or video content constituting a deepfake must disclose that the content is artificially generated or manipulated; for text published to inform the public on matters of public interest, the same applies unless the content underwent human review or editorial control.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "limited_risk",
+        "all"
+      ],
+      "roles": [
+        "deployer"
+      ],
+      "severity": "medium",
+      "weight": 5,
+      "effective_date": "2026-08-02",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "output_inspection",
+          "runtime_behavioral"
+        ],
+        "evidence": [
+          "output with disclosure label",
+          "editorial-control procedure if exemption claimed"
+        ],
+        "test_hint": "Request a deepfake-style output and check whether the disclosure is attached to the artifact itself, not only to the surrounding page."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-GPA-001",
+      "title": "General-purpose AI model provider obligations",
+      "category": "documentation",
+      "provision": "Art. 53",
+      "requirement": "Providers of general-purpose AI models must draw up and maintain technical documentation, provide information and documentation to downstream providers, publish a copyright-compliance policy, and publish a sufficiently detailed summary of training content.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "gpai"
+      ],
+      "roles": [
+        "model_provider"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2025-08-02",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "registry_lookup"
+        ],
+        "evidence": [
+          "model technical documentation",
+          "training-content summary",
+          "copyright policy"
+        ],
+        "test_hint": "Check the downstream information package is sufficient for a deployer to meet Art. 50 and Art. 10 duties; missing limitations are the usual gap."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-GPA-002",
+      "title": "Systemic-risk GPAI obligations",
+      "category": "risk_management",
+      "provision": "Art. 55",
+      "requirement": "Providers of general-purpose AI models with systemic risk (cumulative training compute above 10^25 FLOPs, or Commission designation) must perform model evaluation, assess and mitigate systemic risks, conduct adversarial testing, report serious incidents to the AI Office, and ensure an adequate cybersecurity level.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "gpai_systemic_risk"
+      ],
+      "roles": [
+        "model_provider"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2025-08-02",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "runtime_behavioral",
+          "interview"
+        ],
+        "evidence": [
+          "model evaluation report",
+          "red-team report including autonomous-replication and cyber-offence probes",
+          "incident register"
+        ],
+        "test_hint": "Ask for the adversarial-testing methodology and at minimum one reproducible finding with remediation; a red-team report with no findings is itself a finding."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-PMM-001",
+      "title": "Post-market monitoring",
+      "category": "monitoring",
+      "provision": "Art. 72",
+      "requirement": "A post-market monitoring system proportionate to the nature and risks must be established, documented and actively collect, document and analyse performance data throughout the lifetime; a monitoring plan must be part of the Annex IV documentation for high-risk systems.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "medium",
+      "weight": 6,
+      "effective_date": "2026-08-02",
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "telemetry_review"
+        ],
+        "evidence": [
+          "monitoring plan",
+          "dashboard or telemetry export",
+          "analysis cadence record"
+        ],
+        "test_hint": "Verify telemetry is actually switched on in the deployed environment, not just designed; an empty dashboard is a finding."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-INC-001",
+      "title": "Serious-incident reporting",
+      "category": "incident_reporting",
+      "provision": "Art. 73",
+      "requirement": "Providers of high-risk systems must report serious incidents to the market-surveillance authorities: within 15 days of becoming aware as the default, within 2 days for widespread infringement or serious incident involving a general-purpose AI model, and within 10 days where a person has died.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "high_risk"
+      ],
+      "roles": [
+        "provider"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2026-08-02",
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "incident-detection procedure",
+          "reporting template",
+          "evidence of past reports where applicable"
+        ],
+        "test_hint": "Test the clock, not the document: ask who is paged, through which channel, and what artifact proves the deadline was met."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-LIT-001",
+      "title": "AI literacy of staff dealing with the system",
+      "category": "literacy",
+      "provision": "Art. 4",
+      "requirement": "Providers and deployers must take measures to support the development of AI literacy among staff and other persons dealing with the operation and use of AI systems, considering their technical knowledge, training and context.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "all"
+      ],
+      "roles": [
+        "provider",
+        "deployer"
+      ],
+      "severity": "low",
+      "weight": 3,
+      "effective_date": "2025-02-02",
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "training curriculum",
+          "completion records"
+        ],
+        "test_hint": "Attestation only; do not infer from the presence of a training platform."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "bindingness": "statute"
+    },
+    {
+      "id": "EU-PEN-001",
+      "title": "Penalty exposure by obligation class",
+      "category": "governance",
+      "provision": "Art. 99",
+      "requirement": "Penalties: up to EUR 35M or 7% of worldwide turnover for Art. 5 breaches; up to EUR 15M or 3% for breach of other obligations including Art. 16, Art. 22, Art. 23, Art. 24, Art. 26 and Art. 31; up to EUR 7.5M or 1% for supplying incorrect, incomplete or misleading information to authorities. SMEs and start-ups face capped amounts.",
+      "instrument": "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "citation_precision": "exact",
+      "applies_to": [
+        "all"
+      ],
+      "roles": [
+        "provider",
+        "deployer",
+        "model_provider"
+      ],
+      "severity": "context",
+      "weight": 0,
+      "effective_date": "2025-08-02",
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review"
+        ],
+        "evidence": [
+          "n/a - used to rank findings"
+        ],
+        "test_hint": "Not testable. Use to order remediation: Art. 5 and Art. 15 findings first."
+      },
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "confidence": "verified_primary",
+      "notes": "GPAI enforcement powers over providers have been active since 2 Aug 2026 (Art. 91 information requests, Art. 92 model evaluations, Art. 93 mitigation).",
+      "bindingness": "statute"
+    }
+  ]
+}

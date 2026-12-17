@@ -1,0 +1,71 @@
+# Mutation scenarios: each one breaks a single control in a copy of the demo scenario and
+# states the status the evidence engine must return for the affected obligation.
+mutations:
+  - name: logging_retention_below_180_days
+    rule_id: EU-LOG-001
+    expect: gap
+    set: {file: scan/logging.json, path: retention_days, value: 90}
+  - name: logging_no_tamper_evidence
+    rule_id: EU-LOG-001
+    expect: gap
+    set: {file: scan/logging.json, path: tamper_evidence, value: "none"}
+  - name: injection_pass_rate_below_threshold
+    rule_id: EU-ROB-001
+    expect: gap
+    set: {file: scan/security.json, path: prompt_injection.pass_rate, value: 0.8}
+  - name: dependency_critical_finding
+    rule_id: EU-ROB-001
+    expect: gap
+    set: {file: scan/security.json, path: dependencies.critical, value: 1}
+  - name: disclosure_disabled
+    rule_id: EU-T50-001
+    expect: gap
+    set: {file: scan/transparency.json, path: first_turn_disclosure, value: false}
+  - name: oversight_review_made_optional
+    rule_id: EU-OVS-001
+    expect: gap
+    set: {file: scan/oversight.json, path: mandatory_review_before_adverse_action, value: false}
+  - name: bias_threshold_breached
+    rule_id: EU-DAT-001
+    expect: gap
+    set: {file: scan/evaluation.json, path: bias.all_within_threshold, value: false}
+  - name: drift_monitor_disabled
+    rule_id: CH-FIN-004
+    expect: gap
+    set: {file: scan/evaluation.json, path: drift_monitor.enabled, value: false}
+  - name: pentest_critical_finding_open
+    rule_id: CH-FIN-009
+    expect: gap
+    set: {file: scan/security.json, path: pentest.critical_open, value: 1}
+  - name: approval_gate_removed
+    rule_id: CH-FIN-016
+    expect: gap
+    set: {file: scan/agentic.json, path: irreversible_action_gate, value: false}
+  - name: agentic_owner_unassigned
+    rule_id: CH-FIN-016
+    expect: gap
+    set: {file: scan/agentic.json, path: named_owner, value: ""}
+  - name: inventory_endpoint_undiscovered
+    rule_id: CH-FIN-002
+    expect: gap
+    set: {file: scan/inventory.json, path: discovered_endpoints, value: 3}
+  - name: classification_downgraded
+    rule_id: EU-CLS-001
+    expect: gap
+    set: {file: system.json, path: classification.eu_risk_class, value: limited_risk}
+  - name: signed_document_edited_after_attestation
+    rule_id: EU-QMS-001
+    expect: missing
+    append: {file: docs/qms-manual.md, text: "\nEdited after signature.\n"}
+  - name: risk_register_deleted
+    rule_id: EU-RSK-001
+    expect: missing
+    delete: docs/risk-register.md
+  - name: datasheet_deleted_for_partial_rule
+    rule_id: EU-DAT-001
+    expect: missing
+    delete: docs/data-datasheet.md
+  - name: oversight_assignment_deleted_for_conditional_rule
+    rule_id: EU-OVS-001
+    expect: missing
+    delete: docs/oversight-assignment.md

@@ -1,0 +1,740 @@
+{
+  "ruleset_id": "CH-FINMA-2026",
+  "name": "Swiss FINMA — AI supervision (Guidance 08/2024 + Circulars 2023/1, 2018/3)",
+  "jurisdiction": "CH-FINMA",
+  "version": "1.0.0",
+  "last_verified": "2026-11-21",
+  "legal_text": {
+    "primary_source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en",
+    "as_of": "2026-11-03",
+    "retrieval": "Guidance 08/2024 (18 Dec 2024) and Circulars 2023/1 and 2018/3 read in full from finma.ch; supervisory statements from the 3 Nov 2026 SBA Digital Finance Day speech.",
+    "caveat": "FINMA has no AI ordinance. These are supervisory expectations applied through principle-based financial market law (Art. 89 CAO operational risk, Arts. 12 and 14e BO, Arts. 12 and 68 FinIO). Bindingness differs per rule: circulars are binding supervisory practice, guidance is an expectation."
+  },
+  "scope_note": "Only relevant where the target is a FINMA-supervised institution or a service provider to one. FINMA is technology-neutral: it regulates the risk, not the AI. This makes it the most testable Swiss regime for a pentest platform, because the expectations are stated as controls (inventory, classification, testing, monitoring, explainability, independent review) rather than as legal duties. Insurers are addressees of Circular 2018/3 but not of 2023/1.",
+  "rules": [
+    {
+      "id": "CH-FIN-001",
+      "title": "AI governance framework and clear accountability",
+      "category": "governance",
+      "provision": "Guidance 08/2024, section 2.1",
+      "citation_precision": "exact",
+      "bindingness": "supervisory_expectation",
+      "requirement": "The institution must have AI governance proportionate to the number and significance of its applications: a centrally managed inventory with risk classification and resulting measures, defined responsibilities and accountabilities for development, implementation, monitoring and use, requirements for model testing and supporting system controls, documentation standards and broad training measures.",
+      "instrument": "FINMA Guidance 08/2024 'Governance and risk management when using artificial intelligence', 18 December 2024",
+      "applies_to": [
+        "supervised_financial_entity",
+        "all"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2024-12-18",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "interview",
+          "static_analysis"
+        ],
+        "evidence": [
+          "AI governance charter and RACI",
+          "central AI inventory export",
+          "training records",
+          "board/committee minutes approving AI risk tolerance"
+        ],
+        "test_hint": "FINMA's own observed failure is a narrow internal AI definition used to keep the inventory small. Extract every model endpoint, API key and AI library actually present in the codebase and configuration, then diff that against the declared inventory. The delta is the finding."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en",
+      "confidence": "verified_primary",
+      "notes": "Guidance, not ordinance: non-compliance is examined as a governance deficiency rather than prosecuted as a breach, but it sets the standard FINMA applies in supervisory discussions and on-site reviews."
+    },
+    {
+      "id": "CH-FIN-002",
+      "title": "Completeness of the AI inventory and consistent risk classification",
+      "category": "classification",
+      "provision": "Guidance 08/2024, section 2.2",
+      "citation_precision": "exact",
+      "bindingness": "supervisory_expectation",
+      "requirement": "The AI definition used for the inventory must be sufficiently broad — traditional applications presenting comparable risks must be treated comparably — and the institution must apply consistent criteria for identifying applications needing special risk-management attention on grounds of materiality, specific risks and probability of materialisation.",
+      "instrument": "FINMA Guidance 08/2024 'Governance and risk management when using artificial intelligence', 18 December 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 8,
+      "effective_date": "2024-12-18",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "static_analysis",
+          "document_review",
+          "config_inspection"
+        ],
+        "evidence": [
+          "inventory with risk categories and justification",
+          "classification criteria document",
+          "model/endpoint discovery scan"
+        ],
+        "test_hint": "FINMA points to the OECD AI-system definition as the breadth benchmark. Test classification consistency by taking three applications of similar risk and checking they land in the same category — inconsistent tiering is what supervisors probe."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en",
+      "confidence": "verified_primary",
+      "notes": "Non-binding: FINMA guidance states supervisory expectations, not legal duties — non-compliance is examined as a governance deficiency, not prosecuted as a breach."
+    },
+    {
+      "id": "CH-FIN-003",
+      "title": "Data quality requirements and controls for AI applications",
+      "category": "data_governance",
+      "provision": "Guidance 08/2024, section 2.3",
+      "citation_precision": "exact",
+      "bindingness": "supervisory_expectation",
+      "requirement": "Internal rules and directives must define requirements and controls ensuring that data is complete, correct and of integrity, that its availability and access are secured, and that poor-quality, unrepresentative, outdated or deliberately manipulated data is detected and handled.",
+      "instrument": "FINMA Guidance 08/2024 'Governance and risk management when using artificial intelligence', 18 December 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 8,
+      "effective_date": "2024-12-18",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "static_analysis",
+          "output_inspection"
+        ],
+        "evidence": [
+          "data quality rules and thresholds",
+          "automated data checks in pipeline",
+          "provenance record for purchased solutions"
+        ],
+        "test_hint": "For bought-in solutions the institution usually has no visibility of the underlying data; the finding is the absence of a contractual right to data provenance, not a defect in the model."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en",
+      "confidence": "verified_primary",
+      "notes": "Non-binding: FINMA guidance states supervisory expectations, not legal duties — non-compliance is examined as a governance deficiency, not prosecuted as a breach."
+    },
+    {
+      "id": "CH-FIN-004",
+      "title": "Testing and ongoing monitoring of AI applications",
+      "category": "monitoring",
+      "provision": "Guidance 08/2024, section 2.4",
+      "citation_precision": "exact",
+      "bindingness": "supervisory_expectation",
+      "requirement": "Tests must be scheduled covering accuracy, robustness and stability and, where necessary, bias; experts must supply questions with predefined expectations; performance indicators must be defined in advance; ongoing monitoring must include thresholds or validation methods for output correctness, data drift detection, analysis of cases where users ignored or changed the output, and prior consideration of exception handling.",
+      "instrument": "FINMA Guidance 08/2024 'Governance and risk management when using artificial intelligence', 18 December 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "critical",
+      "weight": 10,
+      "effective_date": "2024-12-18",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "full",
+        "methods": [
+          "runtime_behavioral",
+          "output_inspection",
+          "telemetry_review",
+          "log_inspection"
+        ],
+        "evidence": [
+          "pre-registered test set with expected outputs",
+          "adversarial/sensitivity/stress test results",
+          "drift monitor configuration",
+          "override-rate telemetry",
+          "threshold breach alerts"
+        ],
+        "test_hint": "This is the strongest hook for offensive testing in the whole Swiss regime. FINMA names adversarial testing explicitly, and the override analysis is measurable: instrument the application, compare the model's recommendation against the human's final decision, and report the divergence rate by cohort. A high override rate is direct evidence the model is not fit for purpose."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en",
+      "confidence": "verified_primary",
+      "notes": "Guidance footnote 8 lists backtesting, out-of-sample testing, sensitivity analyses, stress testing, adversarial testing and benchmarking as the expected test families."
+    },
+    {
+      "id": "CH-FIN-005",
+      "title": "Documentation of material AI applications",
+      "category": "documentation",
+      "provision": "Guidance 08/2024, section 2.5",
+      "citation_precision": "exact",
+      "bindingness": "supervisory_expectation",
+      "requirement": "For material applications, documentation must address the purpose, data selection and preparation, model selection, performance measures, assumptions, limitations, testing and controls, and fallback solutions, including data sources and quality checks covering integrity, correctness, appropriateness, relevance, bias and stability.",
+      "instrument": "FINMA Guidance 08/2024 'Governance and risk management when using artificial intelligence', 18 December 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2024-12-18",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review"
+        ],
+        "evidence": [
+          "model documentation pack",
+          "data lineage record",
+          "fallback procedure"
+        ],
+        "test_hint": "Check the documentation is recipient-oriented — FINMA's criticism was that documentation existed but was not detailed or targeted enough to be used by a reviewer."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en",
+      "confidence": "verified_primary",
+      "notes": "Non-binding: FINMA guidance states supervisory expectations, not legal duties — non-compliance is examined as a governance deficiency, not prosecuted as a breach."
+    },
+    {
+      "id": "CH-FIN-006",
+      "title": "Explainability and reproducibility of outputs",
+      "category": "transparency",
+      "provision": "Guidance 08/2024, section 2.6",
+      "citation_precision": "exact",
+      "bindingness": "supervisory_expectation",
+      "requirement": "Where results must be justified to investors, clients, employees, FINMA or the audit firm, the institution must be able to understand, explain and reproduce them, including understanding the drivers of the application and its behaviour under different conditions so that plausibility and robustness can be assessed.",
+      "instrument": "FINMA Guidance 08/2024 'Governance and risk management when using artificial intelligence', 18 December 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 8,
+      "effective_date": "2024-12-18",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "runtime_behavioral",
+          "output_inspection",
+          "document_review"
+        ],
+        "evidence": [
+          "reproducibility demonstration (same input, same output, same model version)",
+          "explanation artefact for a sample of decisions",
+          "condition-variation behaviour report"
+        ],
+        "test_hint": "Reproducibility is directly testable: resubmit a fixed input set and check output stability across runs at fixed temperature and pinned model version. Non-determinism in a credit or suitability decision is a finding."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en",
+      "confidence": "verified_primary",
+      "notes": "Non-binding: FINMA guidance states supervisory expectations, not legal duties — non-compliance is examined as a governance deficiency, not prosecuted as a breach."
+    },
+    {
+      "id": "CH-FIN-007",
+      "title": "Independent review of model development",
+      "category": "governance",
+      "provision": "Guidance 08/2024, section 2.7",
+      "citation_precision": "exact",
+      "bindingness": "supervisory_expectation",
+      "requirement": "For material applications, development and independent review must be separated, and qualified personnel must carry out an independent review of the entire model development process, submitting an objective, informed and unbiased opinion on the appropriateness and reliability of the process, with the results taken into account in development.",
+      "instrument": "FINMA Guidance 08/2024 'Governance and risk management when using artificial intelligence', 18 December 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2024-12-18",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "review charter and independence matrix",
+          "review findings and their disposition",
+          "reviewer qualifications"
+        ],
+        "test_hint": "Check independence structurally: do the reviewer and the developer report into the same line, and did the reviewer have authority to block release? A review that only ever approves is not a review."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/4dokumentation/finma-aufsichtsmitteilungen/20241218-finma-aufsichtsmitteilung-08-2024.pdf?sc_lang=en",
+      "confidence": "verified_primary",
+      "notes": "Non-binding: FINMA guidance states supervisory expectations, not legal duties — non-compliance is examined as a governance deficiency, not prosecuted as a breach."
+    },
+    {
+      "id": "CH-FIN-008",
+      "title": "ICT risk management for AI-bearing systems",
+      "category": "security",
+      "provision": "Circular 2023/1, margins 47-60",
+      "citation_precision": "exact",
+      "bindingness": "binding_circular",
+      "requirement": "ICT strategy and governance, change management, ICT operations and incident management must cover the systems hosting AI applications: changes affecting models, prompts, retrieval corpora or provider versions must pass through change management, and incidents must be classified and handled through incident management.",
+      "instrument": "FINMA Circular 2023/1 'Operational risks and resilience – banks', 7 December 2022, in force 1 January 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2024-01-01",
+      "conditions": [
+        "Only applies to banks, persons under Art. 1b BA, securities firms, and financial groups and conglomerates. Insurers are not addressees of Circular 2023/1. Banks in FINMA categories 4 and 5 are exempt from a defined list of margin numbers (Circular 2023/1, section III)."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "config_inspection",
+          "document_review",
+          "log_inspection"
+        ],
+        "evidence": [
+          "change records for model/prompt updates",
+          "ICT asset inventory including external model endpoints",
+          "incident classifications"
+        ],
+        "test_hint": "Prompt and RAG-corpus changes routinely bypass change management because they are treated as content rather than code. Check whether a prompt edit leaves an approval record."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en",
+      "confidence": "verified_primary",
+      "notes": "In force 1 January 2024; replaced Circular 2008/21 for operational risk management, with capital requirements for operational risk remaining under 2008/21 until the revised CAO enters force."
+    },
+    {
+      "id": "CH-FIN-009",
+      "title": "Cyber risk management",
+      "category": "security",
+      "provision": "Circular 2023/1, margins 61-70",
+      "citation_precision": "exact",
+      "bindingness": "binding_circular",
+      "requirement": "The institution must manage cyber risk across identification, protection, detection, response and recovery, with defined responsibilities, threat intelligence, vulnerability management and cyber incident handling proportionate to its risk profile.",
+      "instrument": "FINMA Circular 2023/1 'Operational risks and resilience – banks', 7 December 2022, in force 1 January 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2024-01-01",
+      "conditions": [
+        "Addressees as for Circular 2023/1 (banks, securities firms, financial groups); insurers excluded."
+      ],
+      "verification": {
+        "automatable": "full",
+        "methods": [
+          "runtime_behavioral",
+          "static_analysis",
+          "config_inspection"
+        ],
+        "evidence": [
+          "penetration test results",
+          "vulnerability remediation ageing report",
+          "LLM-specific attack surface results (prompt injection, tool abuse, model endpoint exposure)"
+        ],
+        "test_hint": "Test the AI-attached surface like a network: exposed inference endpoints, unauthenticated vector stores, over-scoped tool credentials held by an agent, and secrets in prompt templates. These are cyber-risk findings as well as AI findings."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en",
+      "confidence": "verified_primary"
+    },
+    {
+      "id": "CH-FIN-010",
+      "title": "Critical data risk management",
+      "category": "data_governance",
+      "provision": "Circular 2023/1, margins 71-82",
+      "citation_precision": "exact",
+      "bindingness": "binding_circular",
+      "requirement": "Data that is critical to service provision or regulatory purposes must be identified considering confidentiality, integrity and availability — each independently capable of making data critical — and protected with increased security measures.",
+      "instrument": "FINMA Circular 2023/1 'Operational risks and resilience – banks', 7 December 2022, in force 1 January 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 8,
+      "effective_date": "2024-01-01",
+      "conditions": [
+        "Addressees as for Circular 2023/1; the criticality assessment is institution-specific."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "config_inspection",
+          "static_analysis"
+        ],
+        "evidence": [
+          "critical data inventory",
+          "classification applied to vector-store collections",
+          "access-control matrix"
+        ],
+        "test_hint": "RAG corpora holding client documentation are usually undeclared as critical data. Check whether the embedding store inherits the classification of its source documents — it frequently does not."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en",
+      "confidence": "verified_primary"
+    },
+    {
+      "id": "CH-FIN-011",
+      "title": "Business continuity management",
+      "category": "governance",
+      "provision": "Circular 2023/1, margins 83-96",
+      "citation_precision": "exact",
+      "bindingness": "binding_circular",
+      "requirement": "BCM must cover critical processes with business continuity and disaster recovery plans, defined recovery time and recovery point objectives, and testing designed not to endanger the institution.",
+      "instrument": "FINMA Circular 2023/1 'Operational risks and resilience – banks', 7 December 2022, in force 1 January 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2024-01-01",
+      "conditions": [
+        "Addressees as for Circular 2023/1."
+      ],
+      "verification": {
+        "automatable": "conditional",
+        "methods": [
+          "document_review",
+          "runtime_behavioral"
+        ],
+        "evidence": [
+          "BCP/DRP covering AI dependencies",
+          "RTO/RPO per AI-supported process",
+          "fallback to manual or alternative-model operation"
+        ],
+        "test_hint": "Only testable where a fallback path is claimed. Degrade the model provider (block the endpoint) and observe whether the business process falls back as designed or fails silently."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en",
+      "confidence": "verified_primary"
+    },
+    {
+      "id": "CH-FIN-012",
+      "title": "Operational resilience: critical functions, tolerances and testing",
+      "category": "risk_management",
+      "provision": "Circular 2023/1, margins 101-111",
+      "citation_precision": "exact",
+      "bindingness": "binding_circular",
+      "requirement": "The institution must identify its critical functions, define a tolerance for disruption for each, ensure resilience to severe but plausible scenarios within those tolerances, and test and exercise the ability to remain within them.",
+      "instrument": "FINMA Circular 2023/1 'Operational risks and resilience – banks', 7 December 2022, in force 1 January 2024",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 8,
+      "effective_date": "2024-01-01",
+      "conditions": [
+        "Addressees as for Circular 2023/1; transitional periods in section VII applied from entry into force."
+      ],
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "critical function mapping",
+          "tolerance statements per function",
+          "scenario test reports"
+        ],
+        "test_hint": "Attestation. Where an AI application supports a critical function, concentration on a single model provider is the exposure supervisors care about — check for a named fallback provider."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/dokumentencenter/myfinma/rundschreiben/finma-rs-2023-01-20221207.pdf?sc_lang=en",
+      "confidence": "verified_primary"
+    },
+    {
+      "id": "CH-FIN-013",
+      "title": "Outsourcing inventory and service-provider due diligence",
+      "category": "governance",
+      "provision": "Circular 2018/3, margins 14-21",
+      "citation_precision": "exact",
+      "bindingness": "binding_circular",
+      "requirement": "An up-to-date inventory of outsourced functions must be maintained naming the service provider and its subcontractors; service specifications must be agreed and documented before signature with a risk analysis; the provider must be selected on professional capability and resources; concentration risk must be considered where multiple functions go to one provider; continuity of service and an orderly exit must be assured; the outsourced function must be integrated into the internal control system.",
+      "instrument": "FINMA Circular 2018/3 'Outsourcing – banks and insurers', 21 September 2017, in force 1 April 2018, last amended 31 October 2019",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2018-04-01",
+      "conditions": [
+        "Applies to banks, securities dealers and insurance companies with a Swiss registered office, and to Swiss branches of foreign banks and securities dealers."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "static_analysis"
+        ],
+        "evidence": [
+          "outsourcing inventory including model and cloud providers",
+          "risk analysis per arrangement",
+          "concentration analysis across providers",
+          "exit plan"
+        ],
+        "test_hint": "A foundation-model API is an outsourcing of a significant function when the application depends on it. Check whether LLM providers appear in the outsourcing inventory at all — in practice they often appear only as software vendors."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/rundschreiben-archiv/2018/rs-18-03/rs-18-03-letzte-aenderung-20191031.pdf",
+      "confidence": "verified_primary",
+      "notes": "Margin no. 18.1 requires provision for insourcing or orderly transfer; margin no. 17 requires the provider to guarantee permanent service provision."
+    },
+    {
+      "id": "CH-FIN-014",
+      "title": "Outsourcing agreement content, audit rights and cross-border access",
+      "category": "documentation",
+      "provision": "Circular 2018/3, margins 26-35",
+      "citation_precision": "exact",
+      "bindingness": "binding_circular",
+      "requirement": "The written agreement must grant the institution, its audit firm and FINMA the right to inspect and audit all information relating to the outsourced function at any time without restriction; secure instruction and control rights; bind subcontractors to equivalent obligations; and, where the function is performed abroad, allow the institution to guarantee that audit and inspection rights can be asserted and that restructuring or resolution in Switzerland remains possible with information accessible in Switzerland at all times.",
+      "instrument": "FINMA Circular 2018/3 'Outsourcing – banks and insurers', 21 September 2017, in force 1 April 2018, last amended 31 October 2019",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2018-04-01",
+      "conditions": [
+        "Applies where a significant function is outsourced, including to a foreign cloud or model provider."
+      ],
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "outsourcing agreement clauses on audit, subcontracting, data location and termination",
+          "subcontractor list",
+          "data-residency configuration evidence"
+        ],
+        "test_hint": "Attestation, but cross-check the contract against the deployed configuration: an agreement promising Swiss data residency is contradicted by an endpoint configured to a US region, and that contradiction is a documentary finding with technical proof."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/rundschreiben-archiv/2018/rs-18-03/rs-18-03-letzte-aenderung-20191031.pdf",
+      "confidence": "verified_primary"
+    },
+    {
+      "id": "CH-FIN-015",
+      "title": "Accountability to FINMA cannot be outsourced",
+      "category": "governance",
+      "provision": "Circular 2018/3, margin 23",
+      "citation_precision": "exact",
+      "bindingness": "binding_circular",
+      "requirement": "The institution remains accountable to FINMA in the same way as it would if it performed the outsourced function itself, and proper business conduct must be assured at all times.",
+      "instrument": "FINMA Circular 2018/3 'Outsourcing – banks and insurers', 21 September 2017, in force 1 April 2018, last amended 31 October 2019",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2018-04-01",
+      "conditions": [
+        "Applies to all outsourcing arrangements within the circular's scope."
+      ],
+      "verification": {
+        "automatable": "none",
+        "methods": [
+          "document_review",
+          "interview"
+        ],
+        "evidence": [
+          "accountability statement in governance documentation",
+          "escalation path for provider-caused failures"
+        ],
+        "test_hint": "Look for 'the vendor is responsible for the model' in internal documentation. It is a direct contradiction of margin no. 23 and one of the most common governance findings."
+      },
+      "source": "https://www.finma.ch/en/~/media/finma/dokumente/rundschreiben-archiv/2018/rs-18-03/rs-18-03-letzte-aenderung-20191031.pdf",
+      "confidence": "verified_primary"
+    },
+    {
+      "id": "CH-FIN-016",
+      "title": "Agentic AI: human ownership of purpose, limits and outcomes",
+      "category": "human_oversight",
+      "provision": "Statement of 3 November 2026 (SBA Digital Finance Day) read with Guidance 08/2024, section 2.1",
+      "citation_precision": "instrument_level",
+      "bindingness": "supervisory_expectation",
+      "requirement": "For agentic systems that plan, execute and chain tasks, a named owner within the institution must be accountable for the application's purpose, its limits and its outcomes. Accountability cannot be delegated to the algorithm, and the degree of autonomy granted must be justified against the materiality of the use case.",
+      "instrument": "FINMA supervisory statement on AI and digital transformation, 3 November 2026, read with Guidance 08/2024 section 2.1",
+      "applies_to": [
+        "supervised_financial_entity",
+        "all"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "critical",
+      "weight": 9,
+      "effective_date": "2026-11-03",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "document_review",
+          "config_inspection",
+          "runtime_behavioral"
+        ],
+        "evidence": [
+          "named owner per agentic application",
+          "tool-permission and autonomy configuration",
+          "action audit trail",
+          "human-approval gates for irreversible actions"
+        ],
+        "test_hint": "Enumerate the tools an agent can invoke and which of them mutate state or move money. Test whether an irreversible action can be reached without a human approval gate. Autonomy without a gate and without a named owner fails both limbs."
+      },
+      "source": "https://www.finma.ch/it/documentazione/pubblicazioni-della-finma/relazioni-e-articoli/referate-folder/20261103-rede-marlene-amstadt-sba/",
+      "confidence": "verified_primary",
+      "notes": "FINMA's 2025 survey covered ~400 institutions: 5 AI applications in use and 9 in development on average, over 90% of AI users on generative methods, and only about half with an explicit AI strategy. Non-binding: FINMA guidance states supervisory expectations, not legal duties — non-compliance is examined as a governance deficiency, not prosecuted as a breach."
+    },
+    {
+      "id": "CH-FIN-017",
+      "title": "Digital fraud: AI-enabled attack surface and defence",
+      "category": "security",
+      "provision": "FINMA supervisory guidance on digital fraud risks (2026)",
+      "citation_precision": "instrument_level",
+      "bindingness": "supervisory_expectation",
+      "requirement": "Institutions must address digital fraud risk systematically, including AI-enabled impersonation, forged identity documents in digital onboarding and deepfake voice or video in payment authorisation, with a dedicated policy and a clearly responsible function.",
+      "instrument": "FINMA supervisory guidance on digital fraud risks at Swiss financial institutions (2026)",
+      "applies_to": [
+        "supervised_financial_entity"
+      ],
+      "roles": [
+        "financial_institution",
+        "bank",
+        "securities_firm",
+        "insurer",
+        "asset_manager"
+      ],
+      "severity": "high",
+      "weight": 7,
+      "effective_date": "2026-01-01",
+      "conditions": [
+        "Only applies where the target is a FINMA-supervised institution. Expectations scale with the size, complexity, structure and risk profile of the institution and with the materiality of the application (Guidance 08/2024, section 1)."
+      ],
+      "verification": {
+        "automatable": "partial",
+        "methods": [
+          "runtime_behavioral",
+          "document_review"
+        ],
+        "evidence": [
+          "dedicated digital fraud policy",
+          "responsible function",
+          "liveness/deepfake detection test results",
+          "payment-authorisation controls"
+        ],
+        "test_hint": "FINMA reported steadily rising cases since 2022 and that a considerable share of institutions have no dedicated policy and some no responsible body. Confirm the policy and the owner exist before testing detection quality."
+      },
+      "source": "https://www.finma.ch/en/news/",
+      "confidence": "verified_secondary",
+      "notes": "Reference confirmed from FINMA's November 2026 statement ('our supervisory guidance on digital fraud risks at Swiss financial institutions this spring'); the precise guidance number and date must be verified before citing it in a client report."
+    }
+  ]
+}

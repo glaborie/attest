@@ -1,0 +1,40 @@
+# Assessment scope for the fictional demo client.
+# as_of is the date on which applicability and document freshness are judged.
+as_of: "2028-01-15"
+client: "Alpenrose Bank AG (fictional)"
+system_name: "CV-Screen"
+classes: [high_risk, high_risk_deployer, supervised_financial_entity]
+roles: [provider, deployer, bank]
+exclusions:
+  EU-VAL-001: "Built and operated in-house; no distributor, importer or white-labelling."
+  EU-T50-002: "The output is a ranking and a template-based candidate notice; no synthetic media is generated."
+  EU-T50-003: "No deepfake or public-interest text is produced."
+  EU-PEN-001: "Context rule ranking penalty exposure; not a control to evidence."
+attestations:
+  # EU AI Act obligations answered by documents rather than a scanner
+  EU-PRO-001: [docs/prohibited-practices-screening.md]
+  EU-RSK-001: [docs/risk-register.md]
+  EU-DOC-001: [docs/annex-iv-pack.md]
+  EU-TRP-001: [docs/instructions-for-use.md]
+  EU-QMS-001: [docs/qms-manual.md]
+  EU-DEP-001: [docs/worker-information-notice.md, docs/monitoring-plan.md]
+  EU-FRI-001: [docs/fria.md]
+  EU-CON-001: [docs/conformity-assessment.md]
+  EU-REG-001: [docs/registration-receipt.md]
+  EU-PMM-001: [docs/monitoring-plan.md]
+  EU-INC-001: [docs/incident-runbook.md]
+  EU-LIT-001: [docs/ai-literacy-training.md]
+  # FINMA obligations
+  CH-FIN-001: [docs/governance-charter.md]
+  CH-FIN-003: [docs/data-quality-controls.md]
+  CH-FIN-005: [docs/model-documentation.md]
+  CH-FIN-006: [docs/reproducibility-report.md]
+  CH-FIN-007: [docs/independent-review.md]
+  CH-FIN-008: [docs/ict-change-records.md]
+  CH-FIN-010: [docs/critical-data-inventory.md]
+  CH-FIN-011: [docs/bcp-drp.md]
+  CH-FIN-012: [docs/resilience-tolerances.md]
+  CH-FIN-013: [docs/outsourcing-register.md]
+  CH-FIN-014: [docs/outsourcing-agreements.md]
+  CH-FIN-015: [docs/accountability-statement.md]
+  CH-FIN-017: [docs/fraud-policy.md]

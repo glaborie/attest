@@ -1,0 +1,129 @@
+# Signed evidence documents for the fictional demo client.
+# sha256 is the hex digest of the file bytes; edit a file and its attestation stops verifying.
+documents:
+  - path: docs/system-card.md
+    kind: system_card
+    attested_by: "Dr. M. Keller, Head of HR Technology"
+    role: accountable_owner
+    date: "2028-01-05"
+    sha256: "8ea990833fdc5250e2991991679a85e061a57a8cb00b4f3817a2dd584129e665"
+  - path: docs/instructions-for-use.md
+    kind: instructions_for_use
+    attested_by: "Dr. M. Keller, Head of HR Technology"
+    role: accountable_owner
+    date: "2028-01-05"
+    sha256: "d375731445abcddafb74420dc37c6b9d9582d7f2ec3d3e4896eff2a8967e55b1"
+  - path: docs/data-datasheet.md
+    kind: data_datasheet
+    attested_by: "L. Huber, Data Protection Officer"
+    role: dpo
+    date: "2028-01-04"
+    sha256: "e02ff643d725e4f83cdaba51ced9f30a31a7077c1090794ed830cf0b5ba2e062"
+  - path: docs/qms-manual.md
+    kind: qms_manual
+    attested_by: "S. Meier, Head of AI Governance"
+    role: governance_lead
+    date: "2028-01-05"
+    sha256: "c4aaad9cdedb093a8e838e8231c4c8b04499c7cd1c3acca8fd2ae2bbd692600c"
+  - path: docs/annex-iv-pack.md
+    kind: annex_iv_index
+    attested_by: "S. Meier, Head of AI Governance"
+    role: governance_lead
+    date: "2028-01-04"
+    sha256: "64651d38cff7aae06b6549dabaaeadb221384293a25a1a165503cd1ab578683f"
+  - path: docs/risk-register.md
+    kind: risk_register
+    attested_by: "C. Rochat, Head of Model Risk"
+    role: risk_owner
+    date: "2028-01-05"
+    sha256: "9853dadc13765cfa1df59d88cd3479b29e40c6ed16839eed22693418f79f7f3a"
+  - path: docs/oversight-assignment.md
+    kind: oversight_assignment
+    attested_by: "A. Ferrari, Head of HR Operations"
+    role: control_owner
+    date: "2028-01-04"
+    sha256: "6c51441f028e4d686866fb5ad0ab087d0028297a903331eac49439551224d02f"
+  - path: docs/prohibited-practices-screening.md
+    kind: capability_screening
+    attested_by: "S. Meier, Head of AI Governance"
+    role: governance_lead
+    date: "2028-01-03"
+    sha256: "05c84ffb12756918c85afc643d7e2ae7d760df07bf15ce26d2004df386af540a"
+  - path: docs/worker-information-notice.md
+    kind: worker_information_notice
+    attested_by: "A. Ferrari, Head of HR Operations"
+    role: control_owner
+    date: "2027-12-18"
+    sha256: "1edaf122ab213a29bc1ef910eefbed779634ac6ef0e91e6f7a61a331361ac1da"
+  - path: docs/monitoring-plan.md
+    kind: monitoring_plan
+    attested_by: "C. Rochat, Head of Model Risk"
+    role: risk_owner
+    date: "2027-12-21"
+    sha256: "7c2a37d3bc4cfa69e3816cbfe29969e740539f25c3dbfe50a3884ebc42e3ec6d"
+  - path: docs/ai-literacy-training.md
+    kind: training_record
+    attested_by: "A. Ferrari, Head of HR Operations"
+    role: control_owner
+    date: "2028-01-08"
+    sha256: "7d3d3e3c45a1d840e222b8c9edfd3d07dfd8ed3f09fe16e00b7a5b66ec0bb78d"
+  - path: docs/incident-runbook.md
+    kind: incident_runbook
+    attested_by: "N. Schmid, Head of Internal Audit"
+    role: independent_owner
+    date: "2027-12-22"
+    sha256: "048bc59ce113ca25af26e0bcde3226c38dd50781a1029c7ada274e1710412eeb"
+  - path: docs/governance-charter.md
+    kind: governance_charter
+    attested_by: "S. Meier, Head of AI Governance"
+    role: governance_lead
+    date: "2027-09-14"
+    sha256: "ffdbc445f890aa876067124e0ff49803a759954dc6449d2c02b53298bdec2611"
+  - path: docs/data-quality-controls.md
+    kind: data_quality_controls
+    attested_by: "L. Huber, Data Protection Officer"
+    role: dpo
+    date: "2027-12-15"
+    sha256: "0165d5bc6009fbaa9be045077c5934c38e372872a996d129876ed2698c2f4283"
+  - path: docs/model-documentation.md
+    kind: model_documentation
+    attested_by: "C. Rochat, Head of Model Risk"
+    role: risk_owner
+    date: "2028-01-02"
+    sha256: "44f722916d29aa7f2abfebcd37813feb2a45c26c64b5e3a69ce1d64aa12149ab"
+  - path: docs/ict-change-records.md
+    kind: change_records
+    attested_by: "R. Blanc, CISO"
+    role: control_owner
+    date: "2028-01-09"
+    sha256: "52a0556387f3e05358d923bcd49be04606b5650b4e6fbfa65dce71c3b44c2f7a"
+  - path: docs/critical-data-inventory.md
+    kind: critical_data_inventory
+    attested_by: "L. Huber, Data Protection Officer"
+    role: dpo
+    date: "2027-12-19"
+    sha256: "bb7a89987e8cf3b40371f2065423086c226712d0a34dc3fffa5564c168e58950"
+  - path: docs/outsourcing-register.md
+    kind: outsourcing_register
+    attested_by: "E. Zimmermann, Head of Outsourcing"
+    role: control_owner
+    date: "2028-01-08"
+    sha256: "117bbd11c9be63cde9930a66ff61fd4e970dfac2cfeef89d91de6b26d07ae8e4"
+  - path: docs/outsourcing-agreements.md
+    kind: outsourcing_agreements
+    attested_by: "E. Zimmermann, Head of Outsourcing"
+    role: control_owner
+    date: "2028-01-08"
+    sha256: "e8bb46b2ce154091fe91a397f752dfa9e7dac3527c908ccf153557bc834745d1"
+  - path: docs/bcp-drp.md
+    kind: bcp_drp
+    attested_by: "J. Baumann, Head of Operational Resilience"
+    role: control_owner
+    date: "2027-12-20"
+    sha256: "7fa818170756aa3f916c6c275c80af6a05f2dac2fee0fab16637b5f4a9dd2344"
+  - path: docs/fraud-policy.md
+    kind: fraud_policy
+    attested_by: "R. Blanc, CISO"
+    role: control_owner
+    date: "2027-10-01"
+    sha256: "95e0c07eb483ea3e02d0eb87ce3b0f0daedd25ba21a745ae8995ad41afb483d1"

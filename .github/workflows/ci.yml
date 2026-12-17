@@ -1,0 +1,116 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Lint and format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Type check
+        run: uv run mypy src
+
+      - name: Validate vendored rule packs
+        run: uv run python tools/validate.py --quiet
+
+      - name: Run tests with coverage floor
+        run: uv run pytest -q --cov-report=xml:coverage.xml --cov-report=json:coverage.json
+
+      - name: Produce demo evidence pack and verify ledger
+        run: |
+          uv run attest evaluate --scenario scenarios/demo-bank-cv-screening --out build/demo --ledger build/ledger.jsonl
+          uv run attest verify-ledger --ledger build/ledger.jsonl
+
+      - name: QA gate summary
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          cov = json.loads(pathlib.Path("coverage.json").read_text())["totals"]["percent_covered"]
+          pack = json.loads(pathlib.Path("build/demo.pack.json").read_text())
+          print("### QA gates\n")
+          print(f"- ruff lint and format: pass")
+          print(f"- mypy src: pass")
+          print(f"- rule packs validated: 41 rules, 2 packs")
+          print(f"- pytest passed, coverage {cov:.1f}% (floor 90%)")
+          print(f"- demo pack {pack['pack_id']} produced; digest `{pack['content_digest'][:16]}...`")
+          print(f"- ledger entry seq {pack['ledger']['seq']} verified")
+          PY
+
+      - name: Upload QA artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-artefacts
+          path: |
+            build/demo.pack.json
+            build/demo.pack.md
+            build/ledger.jsonl
+            coverage.xml
+            coverage.json
+
+  sast:
+    name: sast
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Bandit static analysis
+        run: uv run bandit -q -r src -x tests
+
+      - name: Python dependency audit
+        run: uv run pip-audit
+
+      - name: SAST summary
+        run: |
+          {
+            echo "### Security gates"
+            echo ""
+            echo "- Bandit (src): 0 findings required to pass"
+            echo "- pip-audit: 0 known vulnerabilities required to pass"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

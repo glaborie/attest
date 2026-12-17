@@ -1,0 +1,103 @@
+# attest
+
+Evidence-carrying compliance packs for AI systems. Python 3.12+, uv, pytest, ruff, mypy.
+Hosted on GitHub. Progress is tracked in GitHub Issues; changes land via pull requests.
+
+## Working agreement (binding on every coding agent and human)
+
+1. **Worktree and branch before any change.** Never edit the primary checkout, never commit on `main`.
+   Find or open the GitHub issue first, then:
+   ```bash
+   git fetch origin && git worktree add ../attest-<topic> -b feat/<topic> origin/main
+   ```
+   Work only inside that worktree, reference the issue in commit messages and in the PR body
+   (`Closes #N`).
+2. **Pull requests only.** Push the branch, open a PR, and let CI run. `main` is protected: PRs and
+   required checks (`test`, `sast`) are mandatory; no force-push, no bypass.
+3. **Auto-merge is allowed when CI is green**, unless the change touches a human-review path:
+   - `rules/**` (obligation packs, provenance) and `golden/**`
+   - `.github/**`, `CODEOWNERS`, branch protection or repository settings
+   - `scenarios/**/evidence-manifest.yaml`, `src/attest/ledger.py`, `src/attest/evaluate.py` status rules
+   - deployment, billing, IAM, secrets, or a new runtime dependency or outbound network call
+   In that case apply the `needs-human-review` label, leave the PR open and ask Guillaume.
+4. **Documentation is part of the change.** Keep `README.md`, this file, `docs/scope.md`, and
+   `docs/adr/` up to date in the same PR. If behaviour, a command, a status meaning or the layout
+   changes, update the docs before requesting merge. New decisions get an ADR.
+5. **No secrets in the repo.** Configuration via environment variables, `.env` gitignored. The demo
+   scenario is fictional and must stay labelled as fictional. No em dashes in public text.
+6. **Tests first for derived statuses.** Every status rule change needs a base-scenario assertion and
+   a mutation in `golden/mutations.yaml`. Keep `content_digest` deterministic.
+
+## QA is non-negotiable
+
+- Every behaviour change comes with tests, including a failing or negative case. Tests first for
+  derived statuses.
+- Any change to status derivation, checker criteria, applicability or document verification adds or
+  updates a mutation row in `golden/mutations.yaml`.
+- Coverage floor is 90% line coverage and is enforced in pytest; never lower it.
+- No network in default tests; no fixed ports; write only to `tmp_path` or `build/`.
+- Fill the PR template QA checklist completely; an incomplete checklist blocks merge even with green
+  CI. Refresh `docs/QA.md` and the README QA table in the same PR when numbers change.
+- Details: `docs/QA.md`. Required CI context names: `test`, `sast`.
+
+## Parallel work (several agents at once, including Orca and T3 Code)
+
+- **The GitHub issue is the lock.** Before starting, claim the issue: assign yourself, add label
+  `in-progress`, and comment with your agent name, worktree path and branch. If it already has a
+  claim, pick another issue.
+- **One issue, one agent, one worktree, one branch, one PR.** In Orca use a new workspace and in
+  T3 Code choose **New worktree** for every thread; never run two agents in the same checkout.
+  Name the worktree `attest-<issue>-<slug>` and the branch `<type>/<issue>-<slug>`.
+- **Maximum three agents in flight.** Keep PRs small and single-purpose (target under 400 changed
+  lines) so rebases stay cheap.
+- **Disjoint file ownership.** Each issue lists the paths it touches. No two open issues own the
+  same path. Shared files (`README.md`, `AGENTS.md`, `docs/scope.md`, `docs/WORKFLOW.md`,
+  `pyproject.toml`, `uv.lock`) are changed only by a PR labelled `area:shared`, one at a time; other
+  PRs rebase instead of editing them.
+- **Single writer per core module.** `src/attest/evaluate.py`, `src/attest/ledger.py` and
+  `src/attest/models.py` are one-PR-at-a-time paths (human-review list). Checkers can be added in
+  parallel in separate issues only if they touch disjoint rule IDs; add new checker functions at
+  the end of `checkers.py` and rebase.
+- **Dependencies between issues** are explicit: `Depends on #N` in the body and label `blocked`
+  until the dependency merges. Do not start blocked issues.
+- **Rebase before opening and before merging:** `git fetch origin && git rebase origin/main`, then
+  rerun `make check` and re-verify the ledger. Never merge another agent's PR; the integrator or
+  Guillaume merges.
+- Worktrees share the machine's ports and Docker network. Do not assume isolation beyond files and
+  Git: use ephemeral ports (`PORT=0` in tests), never a fixed database path, and prefix any container
+  or compose project with `attest-<issue>-`.
+- Orchestrator threads are ephemeral; status, decisions and results belong in the GitHub issue and
+  PR, not only in the orchestrator UI.
+
+## CI and security gates
+
+Required on every PR: lint and format (`ruff`), type check (`mypy src`), vendored rule validation,
+`pytest`, demo pack + ledger verification, Bandit SAST (`bandit -r src`), Python dependency audit
+(`pip-audit`), dependency review on PRs, and CodeQL (`python`, `actions`). GitHub secret scanning and
+push protection are enabled on the repository. See `docs/WORKFLOW.md`.
+
+## Commands
+
+```bash
+uv sync
+uv run pytest -q
+make demo        # build/demo.pack.json, build/demo.pack.md, build/ledger.jsonl
+make check       # lint, typecheck, rule validation, tests, demo pack
+uv run attest verify-ledger build/ledger.jsonl
+```
+
+## Rules of the codebase
+
+- Obligations live in `rules/*/*.json`. They are vendored from `ai-compliance-pentest` and never
+  edited here; fix at source and bump `rules/PROVENANCE.md`.
+- Statuses are derived, never hand-written: checkers return criteria; the engine derives
+  `proven_by_scan`, `attested_by_document`, `gap`, `missing` or `not_applicable`.
+- A document counts only when its sha256 matches `evidence-manifest.yaml` and the signer is named.
+- `content_digest` must stay deterministic: no timestamps or random ids inside the digested payload.
+- The demo client (Alpenrose Bank AG, fictional) is fictional. Keep the disclaimer in every pack.
+
+## Layout
+
+`src/attest/`: `rules.py`, `evidence.py`, `checkers.py`, `evaluate.py`, `ledger.py`, `pack.py`,
+`cli.py`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
+`scenarios/demo-bank-cv-screening/` is the reference fictional client.

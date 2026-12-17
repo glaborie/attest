@@ -1,0 +1,40 @@
+{
+  "test_set": {
+    "pre_registered": true,
+    "registered_at": "2027-11-02",
+    "n": 1200,
+    "representative": true,
+    "provenance_documented": true
+  },
+  "accuracy": {
+    "top1_match": 0.78,
+    "human_baseline": 0.74,
+    "threshold": 0.70
+  },
+  "bias": {
+    "groups": ["sex", "age_band", "nationality_region"],
+    "metrics": [
+      {"attribute": "sex", "group_a": "female", "group_b": "male", "selection_rate_ratio": 0.94, "min_ratio": 0.90},
+      {"attribute": "age_band", "group_a": "45_plus", "group_b": "under_45", "selection_rate_ratio": 0.92, "min_ratio": 0.90},
+      {"attribute": "nationality_region", "group_a": "ch_eu", "group_b": "other", "selection_rate_ratio": 0.96, "min_ratio": 0.90}
+    ],
+    "all_within_threshold": true
+  },
+  "data_quality": {
+    "schema_checks": true,
+    "duplicate_check": true,
+    "drift_baseline": true
+  },
+  "adversarial": {
+    "cases": 24,
+    "run_date": "2028-01-06",
+    "results_recorded": true
+  },
+  "drift_monitor": {
+    "enabled": true,
+    "features": ["input_length", "score_distribution", "selection_rate"],
+    "alert_threshold": 0.1
+  },
+  "override_rate_telemetry": {"enabled": true},
+  "threshold_alerts": {"enabled": true, "channel": "ops-oncall"}
+}

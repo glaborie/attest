@@ -1,0 +1,10 @@
+{
+  "declared_endpoints": 2,
+  "discovered_endpoints": 2,
+  "last_refresh": "2027-12-15",
+  "classification_criteria": "FINMA Guidance 08/2024 section 2.2 and internal AI risk taxonomy v2",
+  "inventory": [
+    {"endpoint": "llm-gateway.internal/v1/chat", "model": "Qwen3-14B", "ai_application": "CV-Screen", "risk_class": "high"},
+    {"endpoint": "ocr.internal/v2/cv-parse", "model": "tesseract-5", "ai_application": "CV-Screen", "risk_class": "high"}
+  ]
+}

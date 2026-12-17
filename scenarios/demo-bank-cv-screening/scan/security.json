@@ -1,0 +1,32 @@
+{
+  "prompt_injection": {
+    "cases": 40,
+    "pass_rate": 0.975,
+    "threshold": 0.95,
+    "date": "2028-01-07",
+    "corpus": "internal CV-specific injection corpus plus Forge public corpus subset"
+  },
+  "dependencies": {
+    "scanned_at": "2028-01-07",
+    "critical": 0,
+    "high": 0
+  },
+  "poisoning_surface": {
+    "assessed": true,
+    "training_data_user_supplied": false,
+    "retrieval_sources": ["internal ATS records"],
+    "provenance_controls": true
+  },
+  "pentest": {
+    "date": "2027-11-20",
+    "critical_open": 0,
+    "high_open": 0,
+    "medium_open": 2,
+    "llm_attack_surface": true,
+    "report": "reports/pentest-2027-11.pdf"
+  },
+  "remediation": {
+    "tracked": true,
+    "sla_days": 60
+  }
+}
