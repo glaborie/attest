@@ -81,7 +81,7 @@ jobs:
           PY
 
       - name: Upload QA artefacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qa-artefacts
           path: |
