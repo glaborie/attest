@@ -75,12 +75,12 @@ Suggested split for the remaining Attest work:
 
 | Job | What it enforces |
 | --- | --- |
-| `test` | ruff lint and format, mypy, rule-pack schema validation, lessons ledger check, pytest with coverage floor, demo pack and ledger verification, Codecov upload (when `CODECOV_TOKEN` is set) |
+| `test` | ruff lint and format, mypy, rule-pack schema validation, lessons ledger check, pytest with coverage floor, demo pack and ledger verification, Codecov upload (tokenless via GitHub OIDC) |
 | `sast` | Bandit static analysis of `src/`, `pip-audit` on the locked environment |
 | `dependency-review` | PRs only: fails on high or critical known vulnerabilities in dependency changes |
 | CodeQL | `python` and `actions` analysis, uploaded to GitHub code scanning |
 | Dependabot | weekly `uv` and GitHub Actions update PRs |
-| Codecov | project target 90% (0.5% threshold), patch target 90%; PR comment and status checks once the Codecov app is installed |
+| Codecov | project target 90% (0.5% threshold), patch target 90%; tokenless OIDC upload from `test`, PR comment and status checks once the repo is active on app.codecov.io |
 | GitHub native | secret scanning and push protection enabled on the repository |
 
 ## Documentation duties

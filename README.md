@@ -14,11 +14,11 @@
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
-| Codecov | `codecov.yml` validated: project target 90% (0.5% threshold), patch target 90%; upload activates when `CODECOV_TOKEN` is set |
-| Lessons ledger | 7 lessons validated and `LESSONS.md` rendered in sync by CI |
+| Codecov | `codecov.yml` validated: project target 90% (0.5% threshold), patch target 90%; tokenless upload via GitHub OIDC |
+| Lessons ledger | 8 lessons validated and `LESSONS.md` rendered in sync by CI |
 | Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
 
-Every PR runs the same gates plus dependency review and a Codecov upload (once `CODECOV_TOKEN` exists); `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
+Every PR from this repository runs the same gates plus dependency review and a tokenless Codecov upload via GitHub OIDC; `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
 
 ## Self-improvement
 
@@ -73,7 +73,7 @@ uv run python tools/validate.py
 
 ## CI and security gates
 
-Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, the lessons ledger check, `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, CodeQL (`python`, `actions`), and uploads coverage to Codecov (`codecov.yml`: project target 90%, patch target 90%; onboarding steps in `docs/QA.md`, token in issue #18). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
+Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, the lessons ledger check, `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, CodeQL (`python`, `actions`), and uploads coverage to Codecov tokenless via GitHub OIDC (`codecov.yml`: project target 90%, patch target 90%; onboarding status in `docs/QA.md`). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
 
 The working agreement for humans and coding agents (worktree per change, branch, PR, issue tracking, documentation duties, human-review triggers) is in [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). Parallel agents (Orca, T3 Code or any orchestrator) coordinate through GitHub issues: one issue, one worktree, one PR, at most three in flight.
 

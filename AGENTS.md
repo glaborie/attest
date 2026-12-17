@@ -89,8 +89,8 @@ Hosted on GitHub. Progress is tracked in GitHub Issues; changes land via pull re
 Required on every PR: lint and format (`ruff`), type check (`mypy src`), vendored rule validation,
 `pytest` with a 90% coverage floor, demo pack + ledger verification, Bandit SAST (`bandit -r src`),
 Python dependency audit (`pip-audit`), dependency review on PRs, CodeQL (`python`, `actions`), and
-the Codecov upload (`codecov.yml`: project target 90%, patch target 90%) when `CODECOV_TOKEN` is
-set. GitHub secret scanning and push protection are enabled on the repository. See
+the Codecov upload (`codecov.yml`: project target 90%, patch target 90%; tokenless via GitHub
+OIDC with `id-token: write`, never a stored token). GitHub secret scanning and push protection are enabled on the repository. See
 `docs/WORKFLOW.md` and `docs/QA.md`.
 
 ## Commands

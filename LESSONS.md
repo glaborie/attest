@@ -11,6 +11,7 @@ Generated from `lessons/lessons.jsonl` by `tools/lessons.py render`. Do not edit
 | L-0005 | 2026-12-17 | rules | Applicability is judged at the scenario as_of date. The demo uses 2028-01-15 and tests both sides of the date boundary. | scope.yaml sets as_of 2028-01-15; test_effective_dates_and_roles_are_respected checks EU-LOG-001 absent in 2026 and present in 2028. (#12) |
 | L-0006 | 2026-12-17 | ci | Gate third-party integrations on secret presence with an explicit warning and track onboarding as its own issue; never leave a silently disabled step. | ci.yml warns when CODECOV_TOKEN is empty and uploads with fail_ci_if_error once it exists; onboarding is issue #18. (#17 #19) |
 | L-0007 | 2026-12-17 | ci | Never put an unquoted hash in a YAML plain scalar. Quote the run command or keep hashes out of messages. | Codecov warning message drops the hash; this lesson row; make check covers the lessons ledger. (#19 #21) |
+| L-0008 | 2026-12-17 | ci | Prefer tokenless OIDC uploads for public repos with the Codecov app connected: nothing to store, rotate or leak. Keep a token path only where OIDC is unavailable. | test job grants id-token: write and codecov-action v7 uses use_oidc: true, skipping fork PRs; supersedes the token-gating part of L-0006. (#18 #24) |
 
 ## How to add a lesson
 

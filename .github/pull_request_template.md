@@ -5,7 +5,7 @@ Closes #
 ## QA checklist (all required)
 
 - [ ] `make check` passes locally (lint, format, mypy, rule validation, Bandit, pip-audit, pytest with 90% coverage floor, demo pack, ledger verification)
-- [ ] Codecov patch coverage >= 90% when Codecov checks are active on the PR (project target 90%)
+- [ ] Codecov patch coverage >= 90% when Codecov checks are active on the PR (project target 90%, tokenless OIDC upload)
 - [ ] Tests added or updated for every behaviour change; failing case covered (not only the happy path)
 - [ ] If a derived status changed: base-scenario assertion and new/updated row in `golden/mutations.yaml`
 - [ ] No secrets, no real client data; the demo client stays fictional
