@@ -7,7 +7,8 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 | Layer | What it proves | Where |
 | --- | --- | --- |
 | Rule pack validation | 41 vendored rules across 2 packs conform to schema and rule semantics | `tools/validate.py`, `tests/test_rules.py` |
-| Lessons ledger | schema valid, 9 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
+| Golden questions | 80 obligation questions: two phrasings for each of 39 applicable rules plus two cross-rule; labels valid, no rule ids or article numbers in prompts | `golden/obligation_questions.jsonl`, `tests/test_golden_questions.py` |
+| Lessons ledger | schema valid, 11 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
 | Applicability | effective dates, roles and risk classes filter rules correctly (`EU-GPA-*` excluded, 2026 vs 2028 dates) | `tests/test_rules.py` |
 | Evidence verification | every manifest document hash matches; a single byte change fails attestation | `tests/test_evidence.py` |
 | Checker logic | 11 checkers across EU and FINMA obligations pass on the base scenario | `tests/test_engine.py` |
@@ -23,7 +24,7 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 
 | Gate | Threshold | Current |
 | --- | --- | --- |
-| Tests | all pass | 37 passed |
+| Tests | all pass | 40 passed |
 | Coverage (branch coverage on) | >= 90% (enforced by pytest-cov with `branch = true`) | 96.27% |
 | Mutation scenarios | 17 of 17 expected statuses | 17 / 17 |
 | Vendored rules validated | 41 of 41 | 41 / 41 |
