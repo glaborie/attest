@@ -16,8 +16,9 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
-    env:
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -46,15 +47,12 @@ jobs:
       - name: Run tests with coverage floor
         run: uv run pytest -q --cov-report=xml:coverage.xml --cov-report=json:coverage.json
 
-      - name: Warn when Codecov token is missing
-        if: env.CODECOV_TOKEN == ''
-        run: echo "::warning::CODECOV_TOKEN secret is not set; Codecov upload skipped (see docs/QA.md, issue 18)"
-
       - name: Upload coverage to Codecov
-        if: env.CODECOV_TOKEN != ''
+        # Tokenless via GitHub OIDC (same pattern as citadel); fork PRs are skipped because the OIDC identity is this repository's.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: codecov/codecov-action@v7
         with:
-          token: ${{ env.CODECOV_TOKEN }}
+          use_oidc: true
           files: ./coverage.xml
           flags: unittests
           name: attest-ci
