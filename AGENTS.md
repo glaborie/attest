@@ -120,5 +120,5 @@ uv run attest verify-ledger build/ledger.jsonl
 ## Layout
 
 `src/attest/`: `rules.py`, `evidence.py`, `checkers.py`, `evaluate.py`, `ledger.py`, `pack.py`,
-`cli.py`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
+`cli.py`, `citations.py`, `retrieval.py`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
 `scenarios/demo-bank-cv-screening/` is the reference fictional client.
