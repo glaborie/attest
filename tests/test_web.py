@@ -229,8 +229,8 @@ def test_download_ledger_summary_json(client: TestClient, ledger_file: Path) -> 
     assert verify(ledger_file) == []
 
 
-def test_healthz_reports_pack_and_ledger_state(client: TestClient) -> None:
-    response = client.get("/healthz")
+def test_health_reports_pack_and_ledger_state(client: TestClient) -> None:
+    response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {
         "ok": True,
@@ -247,7 +247,7 @@ def test_app_without_ledger_is_honest(tmp_path: Path) -> None:
         assert home.status_code == 200
         assert "Ledger not recorded yet" in home.text
         assert 'data-testid="ledger-hash"' not in home.text
-        assert local_client.get("/healthz").json()["ledger_verified"] is None
+        assert local_client.get("/health").json()["ledger_verified"] is None
         summary = local_client.get("/download/ledger.json").json()
         assert summary == {
             "available": False,
@@ -283,7 +283,7 @@ def test_tampered_ledger_is_hostile_and_flagged(tmp_path: Path, ledger_file: Pat
         assert home.status_code == 200
         assert "Verification failed" in home.text
         assert "hash mismatch" in home.text
-        assert local_client.get("/healthz").json()["ledger_verified"] is False
+        assert local_client.get("/health").json()["ledger_verified"] is False
         summary = local_client.get("/download/ledger.json").json()
         assert summary["available"] is True
         assert summary["verified"] is False
@@ -369,7 +369,7 @@ def test_uvicorn_serves_on_ephemeral_port(ledger_file: Path) -> None:
         time.sleep(0.05)
     try:
         assert server.started
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=3) as response:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3) as response:
             data = json.loads(response.read().decode("utf-8"))
             assert response.status == 200
             assert data == {
@@ -382,3 +382,17 @@ def test_uvicorn_serves_on_ephemeral_port(ledger_file: Path) -> None:
         server.should_exit = True
         thread.join(timeout=5)
         sock.close()
+
+
+def test_create_app_reads_scenario_rules_and_ledger_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ATTEST_SCENARIO", str(SCENARIO))
+    monkeypatch.setenv("ATTEST_RULES", str(RULES))
+    monkeypatch.setenv("ATTEST_LEDGER", str(tmp_path / "env-ledger.jsonl"))
+    app = create_app()
+    with TestClient(app) as local_client:
+        response = local_client.get("/")
+        assert response.status_code == 200
+        assert response.text.count('class="finding"') == 39
+        assert local_client.get("/health").json()["obligations"] == 39

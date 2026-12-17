@@ -9,11 +9,12 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 | Rule pack validation | 41 vendored rules across 2 packs conform to schema and rule semantics | `tools/validate.py`, `tests/test_rules.py` |
 | Narrative agent | stub writes one citation-valid sentence per finding; hosted provider exercised with a fake transport for success, validation filtering, retries, run/daily budgets, malformed payloads, usage persistence and key redaction; no external network | `src/attest/narrator.py`, `tests/test_narrator.py` |
 | Evaluation runner | verdict accuracy 1.0 over 39 base expectations + 17 mutations, recall@5 0.975, citation precision 1.0, hallucinated citations 0, abstention 1.0 over 7 missing obligations, p50 latency measured, cost 0 USD for stub; any gate regression fails `make check` and CI | `src/attest/evals.py`, `tests/test_evals.py`, `evaluation/report.json` |
+| Deployment | Dockerfile multi-stage non-root UID 10001 and no secrets baked, Compose read-only with dropped caps, WIF workflow with `id-token: write` and no long-lived keys, budget/secret/bootstrap/deploy contracts exercised by tests, live Cloud Run smoke checks counts, ledger hash and pack digest | `deploy/**`, `.github/workflows/deploy.yml`, `tests/test_deploy.py`, `docs/deploy.md` |
 | Demo UI | read-only FastAPI app serves 39 obligations and summary counts, full-page and HTMX partial status filters, drill-down with criteria, attestation hashes and remediation, JSON/Markdown/ledger downloads, live ledger verification and tamper flags, honest missing-ledger state, 400 on unknown filters, no write routes; TestClient plus one loopback uvicorn on an ephemeral port, no external network | `src/attest/web/`, `tests/test_web.py`, `docs/ui-snapshot.html` |
 | Retrieval | FTS5 BM25 over 41 rules scores 80 golden questions at recall@5 0.975 (floor 0.95), top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 | `src/attest/retrieval.py`, `tests/test_retrieval.py` |
 | Citation validation | sentence-level claims with valid rule id and evidence path kept; unknown rule ids, rules outside the pack, mismatched evidence paths and uncited claims drop the sentence; kept text re-validates with zero hallucinated ids | `src/attest/citations.py`, `tests/test_citations.py` |
 | Golden questions | 80 obligation questions: two phrasings for each of 39 applicable rules plus two cross-rule; labels valid, no rule ids or article numbers in prompts | `golden/obligation_questions.jsonl`, `tests/test_golden_questions.py` |
-| Lessons ledger | schema valid, 18 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
+| Lessons ledger | schema valid, 19 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
 | Applicability | effective dates, roles and risk classes filter rules correctly (`EU-GPA-*` excluded, 2026 vs 2028 dates) | `tests/test_rules.py` |
 | Evidence verification | every manifest document hash matches; a single byte change fails attestation | `tests/test_evidence.py` |
 | Checker logic | 11 checkers across EU and FINMA obligations pass on the base scenario | `tests/test_engine.py` |
@@ -29,7 +30,7 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 
 | Gate | Threshold | Current |
 | --- | --- | --- |
-| Tests | all pass | 112 passed |
+| Tests | all pass | 128 passed |
 | Coverage (branch coverage on) | >= 90% (enforced by pytest-cov with `branch = true`) | 97.27% |
 | Mutation scenarios | 17 of 17 expected statuses | 17 / 17 |
 | Vendored rules validated | 41 of 41 | 41 / 41 |
@@ -84,6 +85,10 @@ Default tests, CI and the offline pack run with `StubNarrator` or `HostedNarrato
 ## Web demo: offline and read-only
 
 `src/attest/web/` serves one scenario (demo-bank-cv-screening) over FastAPI + Jinja2 with local CSS and vendored htmx 2.0.4 (0BSD, source URL and sha256 in `src/attest/web/static/README.md`); nothing is fetched from a CDN. Status filters are plain links (`/?status=missing`) so the page works without JavaScript; HTMX only upgrades them to a partial refresh from `/obligations?status=missing`. There are no POST, PUT, PATCH or DELETE routes. Downloads return the pack JSON with the ledger block, the pack Markdown with the latest ledger line, and a ledger summary; the ledger is read and verified live per request, shown as not recorded when the file is absent and as verification failed with errors when tampered. Tests use temp ledger paths, a temp scenario copy for the gap state, `TestClient` for all pages, and one uvicorn server bound to `127.0.0.1:0`; no external network. `docs/ui-snapshot.html` is a committed snapshot of the rendered page with CSS inlined (HTMX script removed, links need the running server); regenerate it when templates change.
+
+## Deployment verification
+
+`deploy/cloudrun/Dockerfile` is a multi-stage build: `uv sync --frozen --no-dev --no-editable` in the builder, a read-only ledger baked from the deterministic demo pack, a non-root `10001:10001` runtime and no secrets in image layers. `deploy/docker-compose.yml` runs the same image with `read_only: true`, `cap_drop: ALL`, `no-new-privileges`, a `/tmp` tmpfs and a `/health` healthcheck; verified locally on `HOST_PORT=18081` with the same ledger hash. The Cloud Run service (`attest-demo`, `europe-west1`) runs min 0 / max 1, 1 vCPU / 512 MiB, concurrency 40 and `LLM_ENABLED=false`; hosted narration is wired through `LLM_BASE_URL`, `LLM_MODEL` and a Secret Manager `--set-secrets LLM_API_KEY=attest-llm-api-key:latest` binding that activates as soon as the secret exists. A 5 CHF monthly budget alert (50/90/100%) is created in the project. GitHub Actions deploys with Workload Identity Federation (`id-token: write`, provider restricted to `glaborie/attest` and `refs/heads/main`), no stored JSON keys. `deploy/cloudrun/smoke.py` checks `/health`, 39/10/18/0/7/4 counts, the fictional disclaimer, ledger availability/verification and the deterministic ledger hash; live smoke passed in 0.57 s after the revision was ready, within the 60 s retry window. No test opens an external network; the smoke unit tests inject a fake fetcher and fake clock.
 
 ## Codecov
 

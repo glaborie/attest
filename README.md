@@ -4,13 +4,15 @@
 
 **Evidence-carrying compliance packs for AI systems.** For each obligation that applies to a system, a pack says exactly one of: `proven_by_scan`, `attested_by_document`, `gap`, `missing`, `not_applicable`, with the rule text, the machine checks, the signed document behind each attestation, and a hash-chained ledger entry.
 
-> Status: week 2 of 3 (target v0.1 on 2027-01-08). The evidence engine, golden questions, citation validator, retrieval, offline/hosted narrator, offline evaluation gate and read-only web demo are in place. The public demo on Cloud Run, static report page and release arrive in week 3. Progress is tracked in GitHub Issues. Not legal advice.
+> Status: week 3 of 3 (target v0.1 on 2027-01-08). The evidence engine, golden questions, citation validator, retrieval, offline/hosted narrator, offline evaluation gate, read-only web demo and public Cloud Run demo are in place. The static report page and release arrive in week 3. Progress is tracked in GitHub Issues. Not legal advice.
+
+**Live read-only demo:** https://attest-demo-zrwg3yd4wa-ew.a.run.app (GCP Cloud Run, `europe-west1`; deterministic stub narrator, no model spend; scale-to-zero, max 1 instance, 5 CHF monthly budget alert).
 
 ## QA at a glance
 
 | Gate | Current (2026-12-17, M0) |
 | --- | --- |
-| Tests | 112 passed, coverage 97% with branches (floor 90%, enforced by pytest-cov) |
+| Tests | 128 passed, coverage 97% with branches (floor 90%, enforced by pytest-cov) |
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
@@ -19,9 +21,10 @@
 | Golden questions | 80 curated pairs: 2 phrasings for each of 39 applicable rules plus 2 cross-rule; no rule ids or article numbers in questions |
 | Narrative agent | offline stub deterministic and citation-valid; hosted API opt-in with token/cost budgets, retries and fail-closed unavailable result; no external network in default tests |
 | Retrieval | SQLite FTS5 BM25 over 41 rules on 80 golden questions: recall@5 0.975, top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 |
+| Deployment | multi-stage non-root Docker image, Cloud Run min 0/max 1, 1 vCPU/512 MiB, WIF-only GitHub deploy, Secret Manager hook, 5 CHF monthly budget alert, local Compose parity; smoke checks counts and ledger hash |
 | Demo UI | read-only FastAPI + Jinja2 page for one scenario, vendored HTMX (no CDN), 39 obligations with status chips and drill-down, query/partial filters, downloads and ledger verification |
 | Evaluation gate | verdict accuracy 1.0 (56/56: 39 base + 17 mutations), recall@5 0.975 (80 questions), citation precision 1.0, hallucinated citations 0, abstention 1.0 (7 missing), p50 16.22 ms, cost 0 USD (stub); gated in make check and CI |
-| Lessons ledger | 18 lessons validated and `LESSONS.md` rendered in sync by CI |
+| Lessons ledger | 19 lessons validated and `LESSONS.md` rendered in sync by CI |
 | Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
 
 Every PR from this repository runs the same gates plus dependency review and a tokenless Codecov upload via GitHub OIDC; `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
@@ -60,6 +63,7 @@ uv sync
 uv run attest evaluate --scenario scenarios/demo-bank-cv-screening --out build/demo
 uv run attest verify-ledger build/ledger.jsonl
 uv run attest serve            # read-only demo at http://127.0.0.1:8000 (PORT honoured)
+docker compose -f deploy/docker-compose.yml up --build  # same image as Cloud Run, http://127.0.0.1:8000
 ```
 
 Outputs `build/demo.pack.json`, `build/demo.pack.md` and `build/ledger.jsonl`. The run is deterministic: same inputs, same `content_digest`. The web demo serves that scenario and verifies `build/ledger.jsonl`; a static HTML snapshot of the page is in `docs/ui-snapshot.html`.
@@ -78,6 +82,8 @@ uv run python tools/validate.py
 | `src/attest/` | Rules loader, evidence bundle, deterministic checkers, status engine, ledger, renderer, citations, retrieval, narrator, evals, CLI |
 | `src/attest/web/` | Read-only FastAPI + Jinja2 demo with vendored HTMX 2.0.4, local CSS and templates (no CDN) |
 | `docs/ui-snapshot.html` | Self-contained HTML snapshot of the demo page (CSS inlined) |
+| `deploy/` | Cloud Run Dockerfile, `bootstrap.sh`, `deploy.sh`, smoke check and local Docker Compose |
+| `docs/deploy.md` | Live URL, hosting constraints, budget, WIF workflow, local Compose, rollback and smoke checks |
 | `evaluation/` | Golden status expectations, thresholds and the committed offline evaluation report |
 | `golden/mutations.yaml` | 17 single-control failures with the status the engine must return |
 | `docs/scope.md` | 3-week delivery plan, dates, cut order, definition of done |
@@ -96,4 +102,4 @@ The working agreement for humans and coding agents (worktree per change, branch,
 
 ## Provenance
 
-Rule packs are vendored unchanged from [`glaborie/ai-compliance-pentest`](https://github.com/glaborie/ai-compliance-pentest) (MIT), pinned in `rules/PROVENANCE.md`. The evidence-status split and the hash-chained ledger follow Bastion-Agent and Forge. The demo UI vendors htmx 2.0.4 (0BSD) with its source URL and sha256 recorded in `src/attest/web/static/README.md`; no external asset is loaded.
+Rule packs are vendored unchanged from [`glaborie/ai-compliance-pentest`](https://github.com/glaborie/ai-compliance-pentest) (MIT), pinned in `rules/PROVENANCE.md`. The evidence-status split and the hash-chained ledger follow Bastion-Agent and Forge. The demo UI vendors htmx 2.0.4 (0BSD) with its source URL and sha256 recorded in `src/attest/web/static/README.md`; no external asset is loaded. The deployed image vendors its Python and OS dependencies through the frozen `uv.lock`; the container runs non-root UID 10001 and loads no model.

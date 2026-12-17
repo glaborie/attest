@@ -1,0 +1,103 @@
+name: Deploy demo to Cloud Run
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "rules/**"
+      - "scenarios/**"
+      - "deploy/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/deploy.yml"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: gcp-tutorials-406708
+  REGION: europe-west1
+  REPOSITORY: attest
+  SERVICE: attest-demo
+  IMAGE_NAME: attest-demo
+  RUNTIME_SA: attest-demo-run@gcp-tutorials-406708.iam.gserviceaccount.com
+  WIF_PROVIDER: projects/986757289940/locations/global/workloadIdentityPools/github-attest/providers/github-attest-oidc
+  DEPLOY_SA: attest-deploy@gcp-tutorials-406708.iam.gserviceaccount.com
+  LLM_ENABLED: ${{ vars.ATTEST_LLM_ENABLED || 'false' }}
+  LLM_BASE_URL: ${{ vars.ATTEST_LLM_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
+  LLM_MODEL: ${{ vars.ATTEST_LLM_MODEL || 'gemini-2.5-flash' }}
+  LLM_MAX_TOKENS_PER_RUN: "6000"
+  LLM_MAX_TOKENS_PER_DAY: "30000"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to GCP with Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/cloudrun/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      - name: Deploy Cloud Run service
+        run: |
+          set -euo pipefail
+          IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${IMAGE_NAME}:${GITHUB_SHA}"
+          SECRET_ARGS=()
+          if gcloud secrets describe attest-llm-api-key --project="${PROJECT_ID}" >/dev/null 2>&1; then
+            SECRET_ARGS=(--set-secrets "LLM_API_KEY=attest-llm-api-key:latest")
+          fi
+          if [[ "${LLM_ENABLED}" == "true" && ${#SECRET_ARGS[@]} -eq 0 ]]; then
+            echo "LLM_ENABLED=true requires the attest-llm-api-key Secret Manager secret" >&2
+            exit 1
+          fi
+          ENV_VARS="ATTEST_SCENARIO=/app/scenarios/demo-bank-cv-screening,ATTEST_RULES=/app/rules,ATTEST_LEDGER=/app/data/ledger.jsonl,LLM_ENABLED=${LLM_ENABLED},LLM_BASE_URL=${LLM_BASE_URL},LLM_MODEL=${LLM_MODEL},LLM_MAX_TOKENS_PER_RUN=${LLM_MAX_TOKENS_PER_RUN},LLM_MAX_TOKENS_PER_DAY=${LLM_MAX_TOKENS_PER_DAY},LLM_USAGE_FILE=/tmp/llm_usage.json"
+          gcloud run deploy "${SERVICE}" \
+            --image="${IMAGE}" \
+            --project="${PROJECT_ID}" \
+            --region="${REGION}" \
+            --platform=managed \
+            --allow-unauthenticated \
+            --min-instances=0 \
+            --max-instances=1 \
+            --cpu=1 \
+            --memory=512Mi \
+            --concurrency=40 \
+            --timeout=60 \
+            --port=8080 \
+            --service-account="${RUNTIME_SA}" \
+            --labels="app=attest,demo=read-only" \
+            --set-env-vars="${ENV_VARS}" \
+            "${SECRET_ARGS[@]}" \
+            --quiet >/dev/null
+          URL="$(gcloud run services describe "${SERVICE}" \
+            --project="${PROJECT_ID}" --region="${REGION}" --format='value(status.url)')"
+          echo "Deployed: ${URL}"
+          python3 deploy/cloudrun/smoke.py "${URL}"

@@ -1,0 +1,23 @@
+# Keep the Docker build context to what the image needs.
+.git
+.github
+.venv
+build
+dist
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+tests
+tools
+docs
+evaluation
+golden
+lessons
+skills
+deploy/docker-compose.yml
+.env
+.env.*
+!.env.example
