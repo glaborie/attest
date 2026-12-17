@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -17,6 +16,8 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    env:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,6 +42,20 @@ jobs:
 
       - name: Run tests with coverage floor
         run: uv run pytest -q --cov-report=xml:coverage.xml --cov-report=json:coverage.json
+
+      - name: Warn when Codecov token is missing
+        if: env.CODECOV_TOKEN == ''
+        run: echo "::warning::CODECOV_TOKEN secret is not set; Codecov upload skipped (see docs/QA.md, issue 18)"
+
+      - name: Upload coverage to Codecov
+        if: env.CODECOV_TOKEN != ''
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ env.CODECOV_TOKEN }}
+          files: ./coverage.xml
+          flags: unittests
+          name: attest-ci
+          fail_ci_if_error: true
 
       - name: Produce demo evidence pack and verify ledger
         run: |
