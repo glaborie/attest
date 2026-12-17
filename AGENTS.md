@@ -13,7 +13,8 @@ Hosted on GitHub. Progress is tracked in GitHub Issues; changes land via pull re
    Work only inside that worktree, reference the issue in commit messages and in the PR body
    (`Closes #N`).
 2. **Pull requests only.** Push the branch, open a PR, and let CI run. `main` is protected: PRs and
-   required checks (`test`, `sast`) are mandatory; no force-push, no bypass.
+   required checks (`test`, `sast`, plus `codecov/project` and `codecov/patch` once active) are
+   mandatory; no force-push, no bypass.
 3. **Auto-merge is allowed when CI is green**, unless the change touches a human-review path:
    - `rules/**` (obligation packs, provenance) and `golden/**`
    - `.github/**`, `CODEOWNERS`, branch protection or repository settings
@@ -34,7 +35,7 @@ Hosted on GitHub. Progress is tracked in GitHub Issues; changes land via pull re
   derived statuses.
 - Any change to status derivation, checker criteria, applicability or document verification adds or
   updates a mutation row in `golden/mutations.yaml`.
-- Coverage floor is 90% line coverage and is enforced in pytest; never lower it.
+- Coverage floor is 90% and is enforced in pytest; never lower it. Keep Codecov patch coverage at or above 90% on new code and keep `codecov.yml` thresholds aligned with the QA policy.
 - No network in default tests; no fixed ports; write only to `tmp_path` or `build/`.
 - Fill the PR template QA checklist completely; an incomplete checklist blocks merge even with green
   CI. Refresh `docs/QA.md` and the README QA table in the same PR when numbers change.
@@ -72,9 +73,11 @@ Hosted on GitHub. Progress is tracked in GitHub Issues; changes land via pull re
 ## CI and security gates
 
 Required on every PR: lint and format (`ruff`), type check (`mypy src`), vendored rule validation,
-`pytest`, demo pack + ledger verification, Bandit SAST (`bandit -r src`), Python dependency audit
-(`pip-audit`), dependency review on PRs, and CodeQL (`python`, `actions`). GitHub secret scanning and
-push protection are enabled on the repository. See `docs/WORKFLOW.md`.
+`pytest` with a 90% coverage floor, demo pack + ledger verification, Bandit SAST (`bandit -r src`),
+Python dependency audit (`pip-audit`), dependency review on PRs, CodeQL (`python`, `actions`), and
+the Codecov upload (`codecov.yml`: project target 90%, patch target 90%) when `CODECOV_TOKEN` is
+set. GitHub secret scanning and push protection are enabled on the repository. See
+`docs/WORKFLOW.md` and `docs/QA.md`.
 
 ## Commands
 

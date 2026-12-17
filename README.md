@@ -1,5 +1,7 @@
 # attest
 
+[![codecov](https://codecov.io/gh/glaborie/attest/graph/badge.svg?branch=main)](https://app.codecov.io/gh/glaborie/attest)
+
 **Evidence-carrying compliance packs for AI systems.** For each obligation that applies to a system, a pack says exactly one of: `proven_by_scan`, `attested_by_document`, `gap`, `missing`, `not_applicable`, with the rule text, the machine checks, the signed document behind each attestation, and a hash-chained ledger entry.
 
 > Status: week 1 of 3 (target v0.1 on 2027-01-08). The evidence engine, fictional demo scenario, tests and CI with SAST are in place. The narrative agent, citation validator, web UI, public demo and published report arrive in weeks 2 and 3. Progress is tracked in GitHub Issues. Not legal advice.
@@ -12,9 +14,10 @@
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
+| Codecov | `codecov.yml` validated: project target 90% (0.5% threshold), patch target 90%; upload activates when `CODECOV_TOKEN` is set |
 | Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
 
-Every PR runs the same gates plus dependency review; `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
+Every PR runs the same gates plus dependency review and a Codecov upload (once `CODECOV_TOKEN` exists); `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
 
 ## Why it exists
 
@@ -58,10 +61,11 @@ uv run python tools/validate.py
 | `docs/scope.md` | 3-week delivery plan, dates, cut order, definition of done |
 | `docs/adr/` | Decision records: rule reuse, status semantics, deployment target |
 | `docs/WORKFLOW.md` | Issue tracking, worktrees, PR rules, CI pipeline, documentation duties |
+| `codecov.yml` | Codecov project and patch coverage gates (90%) |
 
 ## CI and security gates
 
-Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, and CodeQL (`python`, `actions`). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
+Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, CodeQL (`python`, `actions`), and uploads coverage to Codecov (`codecov.yml`: project target 90%, patch target 90%; onboarding steps in `docs/QA.md`, token in issue #18). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
 
 The working agreement for humans and coding agents (worktree per change, branch, PR, issue tracking, documentation duties, human-review triggers) is in [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). Parallel agents (Orca, T3 Code or any orchestrator) coordinate through GitHub issues: one issue, one worktree, one PR, at most three in flight.
 

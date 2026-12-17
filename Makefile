@@ -1,4 +1,4 @@
-.PHONY: demo report test security lint format typecheck validate-rules check clean
+.PHONY: demo report test coverage security lint format typecheck validate-rules check clean
 
 demo:
 	uv run attest evaluate --scenario scenarios/demo-bank-cv-screening --out build/demo
@@ -6,6 +6,9 @@ demo:
 
 test:
 	uv run pytest -q
+
+coverage:
+	uv run pytest -q --cov-report=xml:coverage.xml --cov-report=html:build/htmlcov
 
 security:
 	uv run bandit -q -r src -x tests
