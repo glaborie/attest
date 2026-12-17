@@ -10,14 +10,19 @@
 
 | Gate | Current (2026-12-17, M0) |
 | --- | --- |
-| Tests | 32 passed, coverage 96% with branches (floor 90%, enforced by pytest-cov) |
+| Tests | 37 passed, coverage 96% with branches (floor 90%, enforced by pytest-cov) |
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
 | Codecov | `codecov.yml` validated: project target 90% (0.5% threshold), patch target 90%; upload activates when `CODECOV_TOKEN` is set |
+| Lessons ledger | 7 lessons validated and `LESSONS.md` rendered in sync by CI |
 | Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
 
 Every PR runs the same gates plus dependency review and a Codecov upload (once `CODECOV_TOKEN` exists); `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
+
+## Self-improvement
+
+Attest keeps what it learns. `lessons/lessons.jsonl` is an append-only ledger of non-obvious findings, each with a durable change (test, checker, tool, doc rule); `LESSONS.md` is its human view and CI fails if the two drift. Repeated manual steps become tested tools under `tools/`; a procedure that works twice becomes an agent skill under `skills/`. The loop is recorded in [ADR 0004](docs/adr/0004-self-improvement-loop.md).
 
 ## Why it exists
 
@@ -61,11 +66,14 @@ uv run python tools/validate.py
 | `docs/scope.md` | 3-week delivery plan, dates, cut order, definition of done |
 | `docs/adr/` | Decision records: rule reuse, status semantics, deployment target |
 | `docs/WORKFLOW.md` | Issue tracking, worktrees, PR rules, CI pipeline, documentation duties |
+| `lessons/`, `LESSONS.md` | Append-only lessons ledger and its generated human view, checked in CI |
+| `skills/` | Agent skills derived from repeated procedures (`attest-compliance-pack`) |
+| `tools/` | Tested utilities: rule-pack validator and lessons CLI |
 | `codecov.yml` | Codecov project and patch coverage gates (90%) |
 
 ## CI and security gates
 
-Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, CodeQL (`python`, `actions`), and uploads coverage to Codecov (`codecov.yml`: project target 90%, patch target 90%; onboarding steps in `docs/QA.md`, token in issue #18). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
+Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, the lessons ledger check, `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, CodeQL (`python`, `actions`), and uploads coverage to Codecov (`codecov.yml`: project target 90%, patch target 90%; onboarding steps in `docs/QA.md`, token in issue #18). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
 
 The working agreement for humans and coding agents (worktree per change, branch, PR, issue tracking, documentation duties, human-review triggers) is in [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). Parallel agents (Orca, T3 Code or any orchestrator) coordinate through GitHub issues: one issue, one worktree, one PR, at most three in flight.
 

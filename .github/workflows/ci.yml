@@ -40,6 +40,9 @@ jobs:
       - name: Validate vendored rule packs
         run: uv run python tools/validate.py --quiet
 
+      - name: Validate lessons ledger
+        run: uv run python tools/lessons.py check
+
       - name: Run tests with coverage floor
         run: uv run pytest -q --cov-report=xml:coverage.xml --cov-report=json:coverage.json
 

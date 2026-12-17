@@ -24,6 +24,7 @@ labels: agent-ready
 - [ ] Tests for new behaviour
 - [ ] Mutation row if a status rule changes
 - [ ] Docs updated in the same PR
+- [ ] Lesson captured if the work taught something non-obvious
 
 ## Lane
 
