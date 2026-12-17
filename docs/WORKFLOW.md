@@ -75,7 +75,7 @@ Suggested split for the remaining Attest work:
 
 | Job | What it enforces |
 | --- | --- |
-| `test` | ruff lint and format, mypy, rule-pack schema validation, lessons ledger check, pytest with coverage floor, demo pack and ledger verification, Codecov upload (tokenless via GitHub OIDC) |
+| `test` | ruff lint and format, mypy, rule-pack schema validation, lessons ledger check, offline evaluation gate (`python -m attest.evals --check`), pytest with coverage floor, demo pack and ledger verification, Codecov upload (tokenless via GitHub OIDC) |
 | `sast` | Bandit static analysis of `src/`, `pip-audit` on the locked environment |
 | `dependency-review` | PRs only: fails on high or critical known vulnerabilities in dependency changes |
 | CodeQL | `python` and `actions` analysis, uploaded to GitHub code scanning |

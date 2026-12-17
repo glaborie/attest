@@ -10,7 +10,7 @@
 
 | Gate | Current (2026-12-17, M0) |
 | --- | --- |
-| Tests | 82 passed, coverage 96% with branches (floor 90%, enforced by pytest-cov) |
+| Tests | 96 passed, coverage 97% with branches (floor 90%, enforced by pytest-cov) |
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
@@ -19,7 +19,8 @@
 | Golden questions | 80 curated pairs: 2 phrasings for each of 39 applicable rules plus 2 cross-rule; no rule ids or article numbers in questions |
 | Narrative agent | offline stub deterministic and citation-valid; hosted API opt-in with token/cost budgets, retries and fail-closed unavailable result; no external network in default tests |
 | Retrieval | SQLite FTS5 BM25 over 41 rules on 80 golden questions: recall@5 0.975, top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 |
-| Lessons ledger | 15 lessons validated and `LESSONS.md` rendered in sync by CI |
+| Evaluation gate | verdict accuracy 1.0 (56/56: 39 base + 17 mutations), recall@5 0.975 (80 questions), citation precision 1.0, hallucinated citations 0, abstention 1.0 (7 missing), p50 16.22 ms, cost 0 USD (stub); gated in make check and CI |
+| Lessons ledger | 16 lessons validated and `LESSONS.md` rendered in sync by CI |
 | Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
 
 Every PR from this repository runs the same gates plus dependency review and a tokenless Codecov upload via GitHub OIDC; `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
@@ -72,7 +73,8 @@ uv run python tools/validate.py
 | --- | --- |
 | `rules/` | Vendored obligation packs (EU AI Act, FINMA) with provenance; do not edit here |
 | `scenarios/demo-bank-cv-screening/` | Fictional client: system card, scope, 10 scanner outputs, 21 signed documents |
-| `src/attest/` | Rules loader, evidence bundle, deterministic checkers, status engine, ledger, renderer, CLI |
+| `src/attest/` | Rules loader, evidence bundle, deterministic checkers, status engine, ledger, renderer, citations, retrieval, narrator, evals, CLI |
+| `evaluation/` | Golden status expectations, thresholds and the committed offline evaluation report |
 | `golden/mutations.yaml` | 17 single-control failures with the status the engine must return |
 | `docs/scope.md` | 3-week delivery plan, dates, cut order, definition of done |
 | `docs/adr/` | Decision records: rule reuse, status semantics, deployment target |
@@ -84,7 +86,7 @@ uv run python tools/validate.py
 
 ## CI and security gates
 
-Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, the lessons ledger check, `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, CodeQL (`python`, `actions`), and uploads coverage to Codecov tokenless via GitHub OIDC (`codecov.yml`: project target 90%, patch target 90%; onboarding status in `docs/QA.md`). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
+Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, the lessons ledger check, the offline evaluation gate (`verdict_accuracy` 1.0, `retrieval_recall_at_5` >= 0.95, `hallucinated_citations` 0), `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, CodeQL (`python`, `actions`), and uploads coverage to Codecov tokenless via GitHub OIDC (`codecov.yml`: project target 90%, patch target 90%; onboarding status in `docs/QA.md`). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
 
 The working agreement for humans and coding agents (worktree per change, branch, PR, issue tracking, documentation duties, human-review triggers) is in [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). Parallel agents (Orca, T3 Code or any orchestrator) coordinate through GitHub issues: one issue, one worktree, one PR, at most three in flight.
 

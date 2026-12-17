@@ -1,4 +1,4 @@
-.PHONY: demo report test coverage security lessons lint format typecheck validate-rules eval-retrieval check clean
+.PHONY: demo report eval-gate test coverage security lessons lint format typecheck validate-rules eval-retrieval check clean
 
 demo:
 	uv run attest evaluate --scenario scenarios/demo-bank-cv-screening --out build/demo
@@ -30,7 +30,13 @@ lessons:
 eval-retrieval:
 	uv run python tools/eval_retrieval.py
 
-check: lint typecheck validate-rules lessons security test demo
+report:
+	uv run python -m attest.evals --out evaluation/report.json --runs 5
+
+eval-gate:
+	uv run python -m attest.evals --check --runs 3
+
+check: lint typecheck validate-rules lessons eval-gate security test demo
 
 clean:
 	rm -rf build .pytest_cache .ruff_cache .mypy_cache coverage.json coverage.xml

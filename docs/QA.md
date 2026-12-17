@@ -8,10 +8,11 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 | --- | --- | --- |
 | Rule pack validation | 41 vendored rules across 2 packs conform to schema and rule semantics | `tools/validate.py`, `tests/test_rules.py` |
 | Narrative agent | stub writes one citation-valid sentence per finding; hosted provider exercised with a fake transport for success, validation filtering, retries, run/daily budgets, malformed payloads, usage persistence and key redaction; no external network | `src/attest/narrator.py`, `tests/test_narrator.py` |
+| Evaluation runner | verdict accuracy 1.0 over 39 base expectations + 17 mutations, recall@5 0.975, citation precision 1.0, hallucinated citations 0, abstention 1.0 over 7 missing obligations, p50 latency measured, cost 0 USD for stub; any gate regression fails `make check` and CI | `src/attest/evals.py`, `tests/test_evals.py`, `evaluation/report.json` |
 | Retrieval | FTS5 BM25 over 41 rules scores 80 golden questions at recall@5 0.975 (floor 0.95), top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 | `src/attest/retrieval.py`, `tests/test_retrieval.py` |
 | Citation validation | sentence-level claims with valid rule id and evidence path kept; unknown rule ids, rules outside the pack, mismatched evidence paths and uncited claims drop the sentence; kept text re-validates with zero hallucinated ids | `src/attest/citations.py`, `tests/test_citations.py` |
 | Golden questions | 80 obligation questions: two phrasings for each of 39 applicable rules plus two cross-rule; labels valid, no rule ids or article numbers in prompts | `golden/obligation_questions.jsonl`, `tests/test_golden_questions.py` |
-| Lessons ledger | schema valid, 15 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
+| Lessons ledger | schema valid, 16 lessons, `LESSONS.md` rendered in sync; drift and bad rows fail | `tools/lessons.py`, `tests/test_lessons.py` |
 | Applicability | effective dates, roles and risk classes filter rules correctly (`EU-GPA-*` excluded, 2026 vs 2028 dates) | `tests/test_rules.py` |
 | Evidence verification | every manifest document hash matches; a single byte change fails attestation | `tests/test_evidence.py` |
 | Checker logic | 11 checkers across EU and FINMA obligations pass on the base scenario | `tests/test_engine.py` |
@@ -27,17 +28,34 @@ QA is a gate, not a stage at the end. Nothing merges to `main` without green req
 
 | Gate | Threshold | Current |
 | --- | --- | --- |
-| Tests | all pass | 82 passed |
-| Coverage (branch coverage on) | >= 90% (enforced by pytest-cov with `branch = true`) | 96.65% |
+| Tests | all pass | 96 passed |
+| Coverage (branch coverage on) | >= 90% (enforced by pytest-cov with `branch = true`) | 97.02% |
 | Mutation scenarios | 17 of 17 expected statuses | 17 / 17 |
 | Vendored rules validated | 41 of 41 | 41 / 41 |
 | Bandit findings | 0 | 0 |
 | Known vulnerable dependencies | 0 | 0 |
 | Demo pack | deterministic digest, ledger verifies | `attest-demo-bank-cv-screening-9007cb43` |
+| Evaluation gate | verdict accuracy >= 1.0, recall@5 >= 0.95, hallucinated citations = 0 | pass: 1.0 (56/56), 0.975 (80), 0 |
 | Codecov | patch target 90% | active 2026-12-17 via OIDC; 97.54% line coverage reported; `codecov/patch` required; project check not available on the current Codecov org plan |
 
 These numbers are updated in the same PR whenever the suite changes. A stale QA table is a review
 blocker.
+
+## Evaluation runner
+
+`uv run python -m attest.evals --check` runs offline with the stub narrator; `make report` writes `evaluation/report.json`. `evaluation/golden.json` pins the 39 base status expectations and the thresholds; mutation expectations come from `golden/mutations.yaml`.
+
+| Metric | Definition | Current |
+| --- | --- | --- |
+| `verdict_accuracy` | derived status equals expected status over 39 base findings plus the affected rule in each of 17 mutations | 1.0 (56/56) |
+| `retrieval_recall_at_5` | expected rule id appears in the top 5 FTS5 hits for each of 80 golden questions | 0.975 (80) |
+| `citation_precision` | valid citations kept by `validate_claims` divided by all citations in the rendered narrative | 1.0 (39/39) |
+| `hallucinated_citations` | invalid rule ids plus invalid evidence paths in the rendered narrative | 0 |
+| `abstention_accuracy` | obligations with status `missing` are narrated as missing without a cited evidence path | 1.0 (7/7) |
+| `p50_latency_ms` | median wall time for load + evaluate + stub narrative, timing only | 16.22 ms |
+| `cost_usd_per_pack` | narrative usage cost; zero for the stub | 0.0 USD |
+
+Gate: hallucinated citations must be 0, verdict accuracy must be 1.0, and recall@5 must be at least 0.95. Latency is recorded for trend only and excluded from deterministic comparisons; all other fields are deterministic with the stub narrator.
 
 ## Rules
 
@@ -68,7 +86,7 @@ Coverage is uploaded from the `test` job in `.github/workflows/ci.yml` to https:
 - patch target 90% with a 0% threshold, so new code in a PR must be covered before merge
 - ignored paths: `tests`, `tools`, `scenarios`, `golden`, `build` (not product code)
 
-The upload is tokenless: the `test` job requests a GitHub OIDC token (`permissions: id-token: write` with `codecov-action` `use_oidc: true`), the same pattern as `glaborie/citadel`, so there is no Codecov token to store or leak. Fork PRs are skipped because the OIDC identity belongs to this repository. Upload errors fail the job (`fail_ci_if_error: true`). Active since 2026-12-17: the first OIDC upload from the `test` job activated `glaborie/attest` on app.codecov.io and reported 97.54% line coverage (448 lines, 437 hit; pytest reports 96.65% with branch coverage on). `codecov/patch` posts on PRs and is a required check on `main`. The `main` baseline exists (commit `bf24c65`, 97.54%), but `codecov/project` still does not post: the Codecov org plan exposes patch checks and patch PR reporting only (the same applies to `glaborie/citadel` with an equivalent project target in its config). The project target stays in `codecov.yml` for a future plan change; required checks are `test`, `sast`, `codecov/patch`.
+The upload is tokenless: the `test` job requests a GitHub OIDC token (`permissions: id-token: write` with `codecov-action` `use_oidc: true`), the same pattern as `glaborie/citadel`, so there is no Codecov token to store or leak. Fork PRs are skipped because the OIDC identity belongs to this repository. Upload errors fail the job (`fail_ci_if_error: true`). Active since 2026-12-17: the first OIDC upload from the `test` job activated `glaborie/attest` on app.codecov.io and reported 97.54% line coverage (448 lines, 437 hit; pytest reports 97.02% with branch coverage on). `codecov/patch` posts on PRs and is a required check on `main`. The `main` baseline exists (commit `bf24c65`, 97.54%), but `codecov/project` still does not post: the Codecov org plan exposes patch checks and patch PR reporting only (the same applies to `glaborie/citadel` with an equivalent project target in its config). The project target stays in `codecov.yml` for a future plan change; required checks are `test`, `sast`, `codecov/patch`.
 
 ## CI gates required on every PR
 
@@ -79,3 +97,4 @@ The upload is tokenless: the `test` job requests a GitHub OIDC token (`permissio
 - CodeQL (`python`, `actions`) and weekly schedule.
 - GitHub secret scanning with push protection.
 - Codecov upload via GitHub OIDC (project and patch targets 90%).
+- Offline evaluation gate: verdict accuracy 1.0, recall@5 >= 0.95, hallucinated citations 0.
