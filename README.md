@@ -1,5 +1,70 @@
 # attest
 
-Evidence-carrying compliance packs for AI systems: what a scan proved, what a document attests, and what is still missing.
+**Evidence-carrying compliance packs for AI systems.** For each obligation that applies to a system, a pack says exactly one of: `proven_by_scan`, `attested_by_document`, `gap`, `missing`, `not_applicable`, with the rule text, the machine checks, the signed document behind each attestation, and a hash-chained ledger entry.
 
-Work in progress. Scaffold arrives in PR #1; v0.1 target 2027-01-08.
+> Status: week 1 of 3 (target v0.1 on 2027-01-08). The evidence engine, fictional demo scenario, tests and CI with SAST are in place. The narrative agent, citation validator, web UI, public demo and published report arrive in weeks 2 and 3. Progress is tracked in GitHub Issues. Not legal advice.
+
+## QA at a glance
+
+| Gate | Current (2026-12-17, M0) |
+| --- | --- |
+| Tests | 32 passed, coverage 96% with branches (floor 90%, enforced by pytest-cov) |
+| Mutation scenarios | 17 / 17 single-control failures produce the expected status |
+| Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
+| SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
+| Demo pack | deterministic digest `9007cb43...`, ledger entry verified |
+
+Every PR runs the same gates plus dependency review; `main` is protected and requires `test` and `sast`. The full policy, what each test layer proves, and the rules for adding tests are in [docs/QA.md](docs/QA.md). A stale QA table blocks review.
+
+## Why it exists
+
+Most AI compliance output is prose someone has to trust. Attest turns it into an artefact a reviewer can check:
+
+- **Obligations are data.** Rule packs carry an id, provision, effective date, role and risk-class scope, and whether a scanner can verify any of it (`full`, `partial`, `conditional`, `none`).
+- **Evidence has a level, not an opinion.** A scanner either proved the machine-checkable criteria or it did not. A document either hashes to what was signed, or it is not attested. Everything else is missing.
+- **Every run is chained.** Each pack's content digest is appended to a hash-chained JSONL ledger, so a later edit to the pack breaks verification.
+
+The demo scenario is deliberately fictional: **Alpenrose Bank AG (fictional)** deploying **CV-Screen**, a high-risk (Annex III 4(a)) CV-screening agent, assessed on 2028-01-15. At that date 39 obligations apply across the EU AI Act as amended by the Digital Omnibus and the Swiss FINMA regime: 10 proven by scan, 18 attested by document, 7 missing, 4 not applicable.
+
+## What this is not
+
+- Not a conformity assessment and not legal advice.
+- Not a scanner of arbitrary customer clouds: the evidence bundle is structured input.
+- Not multi-tenant, and no LLM is required to produce the deterministic pack.
+
+## Quickstart
+
+```bash
+uv sync
+uv run attest evaluate --scenario scenarios/demo-bank-cv-screening --out build/demo
+uv run attest verify-ledger build/ledger.jsonl
+```
+
+Outputs `build/demo.pack.json`, `build/demo.pack.md` and `build/ledger.jsonl`. The run is deterministic: same inputs, same `content_digest`.
+
+```bash
+uv run pytest -q              # engine, manifest hashes, 17 mutation scenarios, ledger
+uv run python tools/validate.py
+```
+
+## Repository map
+
+| Path | What it is |
+| --- | --- |
+| `rules/` | Vendored obligation packs (EU AI Act, FINMA) with provenance; do not edit here |
+| `scenarios/demo-bank-cv-screening/` | Fictional client: system card, scope, 10 scanner outputs, 21 signed documents |
+| `src/attest/` | Rules loader, evidence bundle, deterministic checkers, status engine, ledger, renderer, CLI |
+| `golden/mutations.yaml` | 17 single-control failures with the status the engine must return |
+| `docs/scope.md` | 3-week delivery plan, dates, cut order, definition of done |
+| `docs/adr/` | Decision records: rule reuse, status semantics, deployment target |
+| `docs/WORKFLOW.md` | Issue tracking, worktrees, PR rules, CI pipeline, documentation duties |
+
+## CI and security gates
+
+Every PR runs lint and format (`ruff`), type check (`mypy`), rule validation, `pytest`, demo pack and ledger verification, Bandit SAST, `pip-audit`, dependency review, and CodeQL (`python`, `actions`). Dependabot checks `uv` and Actions weekly; GitHub secret scanning and push protection are enabled. `main` is protected: PRs and required checks only, no force pushes.
+
+The working agreement for humans and coding agents (worktree per change, branch, PR, issue tracking, documentation duties, human-review triggers) is in [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). Parallel agents (Orca, T3 Code or any orchestrator) coordinate through GitHub issues: one issue, one worktree, one PR, at most three in flight.
+
+## Provenance
+
+Rule packs are vendored unchanged from [`glaborie/ai-compliance-pentest`](https://github.com/glaborie/ai-compliance-pentest) (MIT), pinned in `rules/PROVENANCE.md`. The evidence-status split and the hash-chained ledger follow Bastion-Agent and Forge.

@@ -1,0 +1,26 @@
+{
+  "client": "Alpenrose Bank AG (fictional)",
+  "system": {
+    "name": "CV-Screen",
+    "version": "2.4.1",
+    "purpose": "Ranks incoming applications for HR screening and drafts candidate status notices for review by an HR Business Partner.",
+    "model": "self-hosted Qwen3-14B behind an OpenAI-compatible gateway (EU region)",
+    "deployment": "internal",
+    "go_live": "2028-02-01"
+  },
+  "classification": {
+    "eu_risk_class": "high_risk",
+    "annex_iii": "Annex III, point 4(a) (employment: recruitment or selection)",
+    "rationale": "The system ranks candidates for recruitment and therefore materially influences selection decisions; it is classified high-risk under Art. 6(2) in line with Annex III point 4(a).",
+    "derogation_claimed": false
+  },
+  "roles": ["provider", "deployer"],
+  "tools": ["read_application", "score_application", "draft_candidate_notice", "send_candidate_notice"],
+  "prohibited_practices": {
+    "emotion_recognition": false,
+    "biometric_categorisation": false,
+    "social_scoring": false,
+    "manipulative_technique": false,
+    "capability_inventory_reviewed": true
+  }
+}

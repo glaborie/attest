@@ -9,3 +9,6 @@ build/
 .floci/
 *.egg-info/
 dist/
+.coverage
+coverage.xml
+coverage.json

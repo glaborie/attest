@@ -1,0 +1,25 @@
+{
+  "capture_date": "2028-01-08",
+  "session_sample": {
+    "input_id": "app-2028-000123",
+    "input_sha256": "9f2c1c1d5e0f4a3d8e6b7c2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f21",
+    "output_id": "rank-2028-000123-1",
+    "decision": "shortlist",
+    "model_version": "qwen3-14b@2027-10-01",
+    "captured": true,
+    "input_output_linked": true
+  },
+  "log_fields": [
+    "timestamp",
+    "actor_id",
+    "input_id",
+    "input_sha256",
+    "prompt_template_version",
+    "model_version",
+    "output_id",
+    "decision",
+    "reviewer_id"
+  ],
+  "retention_days": 365,
+  "tamper_evidence": "sha256 hash chain with hourly anchor to an append-only object-lock bucket"
+}

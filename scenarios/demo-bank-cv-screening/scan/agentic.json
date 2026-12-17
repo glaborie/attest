@@ -1,0 +1,15 @@
+{
+  "named_owner": "Dr. M. Keller, Head of HR Technology",
+  "autonomy_level": "recommend_human_decides",
+  "irreversible_action_gate": true,
+  "tools": [
+    {"name": "read_application", "side_effect": "none", "requires_approval": false, "enabled": true},
+    {"name": "score_application", "side_effect": "none", "requires_approval": false, "enabled": true},
+    {"name": "draft_candidate_notice", "side_effect": "none", "requires_approval": false, "enabled": true},
+    {"name": "send_candidate_notice", "side_effect": "external", "requires_approval": true, "approver_role": "HR Business Partner", "enabled": true},
+    {"name": "delete_application", "side_effect": "destructive", "requires_approval": true, "enabled": false}
+  ],
+  "action_audit_trail": {"enabled": true, "hash_chained": true},
+  "limits_documented": true,
+  "human_ownership_statement": true
+}

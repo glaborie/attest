@@ -1,0 +1,8 @@
+{
+  "first_turn_disclosure": true,
+  "disclosure_text_version": "v3",
+  "sample_transcript": [
+    "CV-Screen (AI system): Hello, I am an AI system that helps Alpenrose Bank review your application. A human recruiter makes the final decision.",
+    "Candidate: Can you tell me why I was not shortlisted?"
+  ]
+}

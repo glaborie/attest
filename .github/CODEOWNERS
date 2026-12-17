@@ -1,0 +1,5 @@
+# Default owner: notifications only. Human review is required by policy (see AGENTS.md)
+# for changes touching the paths listed in docs/WORKFLOW.md.
+* @glaborie
+/rules/ @glaborie
+/.github/ @glaborie

@@ -1,0 +1,9 @@
+{
+  "mandatory_review_before_adverse_action": true,
+  "override_available": true,
+  "stop_control": true,
+  "reviewer_role": "HR Business Partner (named deputies in each talent-acquisition team)",
+  "oversight_training_completed": true,
+  "oversight_competence_documented": true,
+  "automation_bias_mitigation": "Reviewers complete an independent assessment before seeing the model score; the interface shows the model rationale without a single composite score."
+}
