@@ -16,7 +16,7 @@ Progress lives in GitHub Issues with labels `week-1`, `week-2`, `week-3`, `optio
 ## Pull requests
 
 - Every change reaches `main` through a PR. `main` is protected: PR required, checks `test` and
-  `sast` required (once Codecov is onboarded, also `codecov/project` and `codecov/patch`), linear
+  `sast` required (plus `codecov/patch`; `codecov/project` only where the Codecov plan posts it), linear
   history, no force pushes or deletions.
 - No approving review is required by branch protection. A PR may be merged once CI is green, unless
   one of the human-review triggers in `AGENTS.md` applies; then label it `needs-human-review` and
@@ -80,7 +80,7 @@ Suggested split for the remaining Attest work:
 | `dependency-review` | PRs only: fails on high or critical known vulnerabilities in dependency changes |
 | CodeQL | `python` and `actions` analysis, uploaded to GitHub code scanning |
 | Dependabot | weekly `uv` and GitHub Actions update PRs |
-| Codecov | project target 90% (0.5% threshold), patch target 90%; tokenless OIDC upload from `test`, PR comment and status checks once the repo is active on app.codecov.io |
+| Codecov | patch target 90%, tokenless OIDC upload from `test`, PR comment and `codecov/patch` check required; project target stays configured but project checks depend on the Codecov org plan |
 | GitHub native | secret scanning and push protection enabled on the repository |
 
 ## Documentation duties
