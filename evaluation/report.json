@@ -1,0 +1,38 @@
+{
+  "schema_version": "0.1",
+  "pack_id": "attest-demo-bank-cv-screening-9007cb43",
+  "content_digest": "9007cb43201f37c278044ac6daa914473e61246939526674fbbe266a938bfbbc",
+  "metrics": {
+    "verdict_accuracy": 1.0,
+    "verdict_cases": 56,
+    "verdict_correct": 56,
+    "retrieval_recall_at_5": 0.975,
+    "retrieval_cases": 80,
+    "citation_precision": 1.0,
+    "citation_count": 39,
+    "hallucinated_citations": 0,
+    "abstention_accuracy": 1.0,
+    "abstention_cases": 7,
+    "p50_latency_ms": 16.22,
+    "cost_usd_per_pack": 0.0,
+    "narrative_tokens": 0
+  },
+  "thresholds": {
+    "verdict_accuracy_min": 1.0,
+    "retrieval_recall_at_5_min": 0.95,
+    "hallucinated_citations_max": 0
+  },
+  "gate": {
+    "passed": true,
+    "failures": []
+  },
+  "details": {
+    "verdict_misses": [],
+    "retrieval_misses": [
+      "Q-066",
+      "Q-076"
+    ],
+    "abstention_misses": [],
+    "dropped_claims": 0
+  }
+}

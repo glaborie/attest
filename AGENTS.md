@@ -88,7 +88,9 @@ Hosted on GitHub. Progress is tracked in GitHub Issues; changes land via pull re
 
 Required on every PR: lint and format (`ruff`), type check (`mypy src`), vendored rule validation,
 `pytest` with a 90% coverage floor, demo pack + ledger verification, Bandit SAST (`bandit -r src`),
-Python dependency audit (`pip-audit`), dependency review on PRs, CodeQL (`python`, `actions`), and
+Python dependency audit (`pip-audit`), dependency review on PRs, CodeQL (`python`, `actions`), the
+offline evaluation gate (`python -m attest.evals --check`: verdict accuracy 1.0, recall@5 >= 0.95,
+hallucinated citations 0), and
 the Codecov upload (`codecov.yml`: project target 90%, patch target 90%; tokenless via GitHub
 OIDC with `id-token: write`, never a stored token). GitHub secret scanning and push protection are enabled on the repository. See
 `docs/WORKFLOW.md` and `docs/QA.md`.
@@ -101,6 +103,8 @@ uv run pytest -q
 make demo        # build/demo.pack.json, build/demo.pack.md, build/ledger.jsonl
 make check       # lint, typecheck, rule validation, lessons check, security, tests, demo pack
 make lessons     # validate lessons.jsonl and LESSONS.md sync
+make report      # write evaluation/report.json (offline stub narrator)
+make eval-gate   # fail if verdict accuracy, recall@5 or hallucinated citations break the gate
 uv run attest verify-ledger build/ledger.jsonl
 ```
 
@@ -112,6 +116,7 @@ uv run attest verify-ledger build/ledger.jsonl
   `proven_by_scan`, `attested_by_document`, `gap`, `missing` or `not_applicable`.
 - A document counts only when its sha256 matches `evidence-manifest.yaml` and the signer is named.
 - Hosted inference is opt-in only; keys come from env and never appear in results or errors; budget checks precede the call and provider failure returns `mode="unavailable"` so the deterministic pack still ships.
+- Never lower the evaluation thresholds in `evaluation/golden.json` (`verdict_accuracy` 1.0, `retrieval_recall_at_5` 0.95, `hallucinated_citations` 0); fix the cause or record an ADR. The gate runs in `make check` and CI; `p50_latency_ms` is timing only.
 - Narrative claims cite `[RULE-ID]` or `[RULE-ID](evidence/path)`; `validate_claims` drops any
   sentence whose citations do not resolve to a pack finding and its own evidence, and kept text
   must re-validate clean (zero hallucinated ids, zero dropped claims).
@@ -121,5 +126,5 @@ uv run attest verify-ledger build/ledger.jsonl
 ## Layout
 
 `src/attest/`: `rules.py`, `evidence.py`, `checkers.py`, `evaluate.py`, `ledger.py`, `pack.py`,
-`cli.py`, `citations.py`, `retrieval.py`, `narrator.py`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
+`cli.py`, `citations.py`, `retrieval.py`, `narrator.py`, `evals.py`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
 `scenarios/demo-bank-cv-screening/` is the reference fictional client.
