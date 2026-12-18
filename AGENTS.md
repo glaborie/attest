@@ -101,9 +101,10 @@ OIDC with `id-token: write`, never a stored token). GitHub secret scanning and p
 uv sync
 uv run pytest -q
 make demo        # build/demo.pack.json, build/demo.pack.md, build/ledger.jsonl
-make check       # lint, typecheck, rule validation, lessons check, security, tests, demo pack
+make check       # lint, typecheck, rule validation, lessons check, eval gate, report check, security, tests, demo pack
 make lessons     # validate lessons.jsonl and LESSONS.md sync
-make report      # write evaluation/report.json (offline stub narrator)
+make report      # write evaluation/report.json, docs/report.md and docs/report.html
+make report-check  # fail if the static report page drifts from evaluation/report.json
 make eval-gate   # fail if verdict accuracy, recall@5 or hallucinated citations break the gate
 uv run attest serve  # read-only demo at http://127.0.0.1:8000 (PORT honoured)
 docker compose -f deploy/docker-compose.yml up --build  # same image as Cloud Run
@@ -124,6 +125,7 @@ uv run attest verify-ledger build/ledger.jsonl
   must re-validate clean (zero hallucinated ids, zero dropped claims).
 - Deployment is human-reviewed: keep Cloud Run `--max-instances=1`, `--min-instances=0`, `LLM_ENABLED=false` unless a hosted key is deliberately provided, no secrets in image/env (Secret Manager only), WIF restricted to `glaborie/attest` + `refs/heads/main`, and no change to budget/IAM/public invoker without approval. Cloud Run reserves `PORT` and `/healthz`; use `/health` and let Cloud Run inject `PORT`.
 - The demo UI stays read-only and self-contained: GET routes only, no external CDN or remote assets, plain query links must work without JavaScript (HTMX is vendored and only an enhancement), and ledger status must be honest when the file is missing or tampered.
+- The static QA report is generated, never hand-edited: `tools/build_report.py` renders `docs/report.md` and `docs/report.html` from `evaluation/report.json`; every metric must be listed with threshold and measured value; `make report-check` and the tests enforce sync.
 - `content_digest` must stay deterministic: no timestamps or random ids inside the digested payload.
 - The demo client (Alpenrose Bank AG, fictional) is fictional. Keep the disclaimer in every pack.
 
@@ -132,5 +134,5 @@ uv run attest verify-ledger build/ledger.jsonl
 `src/attest/`: `rules.py`, `evidence.py`, `checkers.py`, `evaluate.py`, `ledger.py`, `pack.py`,
 `cli.py`, `citations.py`, `retrieval.py`, `narrator.py`, `evals.py`. `src/attest/web/` holds the
 read-only FastAPI demo (`app.py`, templates, local CSS, vendored htmx). `deploy/` holds the Cloud Run
-Dockerfile, bootstrap/deploy scripts, smoke check and local Compose; `docs/deploy.md` is the runbook. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
+Dockerfile, bootstrap/deploy scripts, smoke check and local Compose; `docs/deploy.md` is the runbook. `tools/` holds tested utilities including `build_report.py`; `docs/report.md` and `docs/report.html` are generated from `evaluation/report.json`. `tests/` mirrors those modules. `golden/mutations.yaml` drives the mutation suite.
 `scenarios/demo-bank-cv-screening/` is the reference fictional client.
