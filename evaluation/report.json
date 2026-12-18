@@ -13,7 +13,7 @@
     "hallucinated_citations": 0,
     "abstention_accuracy": 1.0,
     "abstention_cases": 7,
-    "p50_latency_ms": 16.22,
+    "p50_latency_ms": 16.765,
     "cost_usd_per_pack": 0.0,
     "narrative_tokens": 0
   },
