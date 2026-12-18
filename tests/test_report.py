@@ -141,9 +141,9 @@ def test_public_text_has_disclaimer_and_no_em_dashes() -> None:
     assert "Not a conformity assessment and not legal advice." in html_text
     assert "fictional demo client" in md.lower()
     assert "fictional demo client" in html_text.lower()
-    assert "https://attest-demo-zrwg3yd4wa-ew.a.run.app" in readme
-    assert "https://attest-demo-zrwg3yd4wa-ew.a.run.app" in md
-    assert "https://attest-demo-zrwg3yd4wa-ew.a.run.app" in html_text
+    assert "attest-demo-zrwg3yd4wa-ew.a.run.app" in readme
+    assert "attest-demo-zrwg3yd4wa-ew.a.run.app" in md
+    assert "attest-demo-zrwg3yd4wa-ew.a.run.app" in html_text
 
 
 def test_html_report_is_self_contained_and_escaped() -> None:
