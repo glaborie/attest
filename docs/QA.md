@@ -85,7 +85,7 @@ Gate: hallucinated citations must be 0, verdict accuracy must be 1.0, and recall
 
 ## Narrative agent: offline versus live
 
-Default tests, CI and the offline pack run with `StubNarrator` or `HostedNarrator` wired to a fake transport; no test opens an external connection. Live mode is opt-in through `LLM_ENABLED=true` plus the `LLM_*` variables and is never set in CI. The live path is covered by unit tests around the HTTP transport (mocked `urllib.request.urlopen`), retry policy, budget guards and citation filtering. A live smoke run against a hosted endpoint is a manual step and must not be added to required CI. Provider failures never block the evidence pack: the result is `mode="unavailable"` with an empty narrative and an error string that never contains the API key.
+Default tests, CI and the offline pack run with `StubNarrator` or `HostedNarrator` wired to a fake transport; no test opens an external connection. Live mode is opt-in through `LLM_ENABLED=true` plus the `LLM_*` variables and is never set in CI. The live path is covered by unit tests around the HTTP transport (mocked `urllib.request.urlopen`), retry policy, budget guards and citation filtering. A live smoke run against a hosted endpoint is a manual step and must not be added to required CI. Provider failures never block the evidence pack: the result is `mode="unavailable"` with an empty narrative and an error string that never contains the API key. This zero-network rule still stands under ADR 0006: default test runs, CI and `make check` make no external network call; hosted inference is opt-in only and never enabled in CI.
 
 ## Web demo: offline and read-only
 
