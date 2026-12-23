@@ -2,7 +2,7 @@
 
 Status: active. Window: Thu 2026-12-18 to Fri 2027-01-08 (public holidays off: 24, 25 Dec, 1 Jan),
 with two buffer days to Tue 2027-01-12. Estimated effort: about 4 h per working day (about 60 h).
-Cash budget: 0 CHF for weeks 1 and 2; week 3 demo runs on free tier with a hard billing cap.
+Cash budget: 0 CHF for weeks 1 and 2; week 3 demo runs on the free tier with a 5 CHF monthly budget alert and a hard one-instance cap.
 
 ## Why this project
 
@@ -53,7 +53,7 @@ with a live demo, a published measurement of its own accuracy, and a cost per pa
 - **D13 Wed 6**: README rewritten as a case study (problem, constraints, architecture, measured result, cost, non-goals); release v0.1.0; 5 issues for v0.2.
 - **D14 Thu 7**: 800-1200 word write-up; LinkedIn post; pin the repo.
 - **D15 Fri 8**: verification pass: fresh clone, `make demo` reproduces the same `content_digest`, CI green, no em dashes in public text.
-- **Optional Azure parity** (only if time remains): Container Apps Bicep validated against the local floci-az emulator, labelled emulator-validated only. Details in ADR-0003.
+- **Optional Azure parity** (only if time remains): Container Apps Bicep validated against the local floci-az emulator, labelled emulator-validated only. Details in ADR-0005.
 
 ## Working agreement
 
@@ -85,9 +85,17 @@ number. CI is green. No claim of production deployment on Azure unless a real su
 
 Never cut: live URL, measured numbers, citation validation, ledger verification, case-study README.
 
-## Decisions needed from Guillaume
+## Decisions recorded
 
-- Demo host: default is Cloud Run on his GCP project. Alternative: open a real Azure pay-as-you-go
-  subscription and deploy Container Apps instead (would close the Azure gap for real).
-- Narrative model: local llama.cpp/vLLM by default (zero marginal cost); hosted API optional, capped.
-- Time off: assumed 24, 25 Dec and 1 Jan off. If more days off, finish line moves day for day.
+- **Demo host: GCP Cloud Run first, local Docker Compose fallback, Kubernetes optional.** The public demo is
+  Cloud Run `attest-demo` in `europe-west1` (scale-to-zero, max one instance, 5 CHF monthly budget alert,
+  Workload Identity Federation deploy); Docker Compose runs the same image locally for offline review;
+  Kubernetes manifests remain optional (#23) and Azure Container Apps Bicep remains optional
+  emulator-validated parity (#11). Recorded in [ADR 0005](adr/0005-gcp-cloud-run-and-local-docker.md),
+  which supersedes ADR 0003. No open host decision.
+- **Narrative model: hosted OpenAI-compatible API only, opt-in.** The deterministic stub narrator is the
+  default for tests, CI and the public demo; hosted inference is enabled by `LLM_ENABLED=true` with
+  token/cost budgets, fail-closed handling and Secret Manager key storage. Local llama.cpp/vLLM is out of
+  scope. Recorded in [ADR 0006](adr/0006-hosted-inference-api.md). No open model decision.
+- **Time off:** 24, 25 Dec and 1 Jan off; two buffer days extend the window to Tue 2027-01-12. If more
+  days are taken off, the finish line moves day for day.
