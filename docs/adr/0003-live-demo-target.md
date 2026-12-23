@@ -1,6 +1,6 @@
 # ADR 0003: Live demo target is Cloud Run; Azure is at most an emulator-validated parity artifact
 
-Status: accepted (2026-12-17)
+Status: superseded by ADR 0005 (2026-12-18)
 
 ## Context
 
@@ -11,6 +11,8 @@ them, disables Entra token validation, and mocks container services. A live demo
 "deployed on Azure" from this host, and weeks 1 and 2 spend nothing.
 
 The project's purpose is a public, clickable artefact, not an Azure certification.
+
+Superseded by [ADR 0005](0005-gcp-cloud-run-and-local-docker.md) on 2026-12-18. The conditional flip to Azure was not taken; the Cloud Run, local Docker Compose and optional Kubernetes decisions are recorded there.
 
 ## Decision
 
