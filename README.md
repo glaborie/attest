@@ -88,7 +88,7 @@ rules + scenario + evidence manifest
 | Evaluation | Verdicts, retrieval, citations, abstention, latency, cost, gate | `src/attest/evals.py`, `evaluation/` |
 | Report | Static Markdown and HTML from one report JSON | `tools/build_report.py`, `docs/report.*` |
 | Demo | Read-only FastAPI + Jinja2 + vendored HTMX | `src/attest/web/` |
-| Deployment | Cloud Run image, WIF workflow, local Compose, optional k3d/k3s manifests, smoke | `deploy/`, `.github/workflows/deploy.yml`, `docs/deploy.md` |
+| Deployment | Cloud Run image, WIF workflow, local Compose, optional k3d/k3s manifests, optional emulator-validated Azure Bicep, smoke | `deploy/`, `.github/workflows/deploy.yml`, `docs/deploy.md` |
 
 ## Measured result
 
@@ -116,7 +116,7 @@ All values below come from `evaluation/report.json` on 2026-12-18 and are render
 
 | Gate | Current (2026-12-18) |
 | --- | --- |
-| Tests | 144 passed, coverage 97.27% with branches (floor 90%, enforced by pytest-cov) |
+| Tests | 149 passed, coverage 97.27% with branches (floor 90%, enforced by pytest-cov) |
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
@@ -126,9 +126,9 @@ All values below come from `evaluation/report.json` on 2026-12-18 and are render
 | Narrative agent | deterministic stub; hosted API opt-in with token/cost budgets, retries and fail-closed result; no external network in default tests |
 | Retrieval | FTS5 BM25 over 41 rules: recall@5 0.975, top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 |
 | Report page | `make report` writes `evaluation/report.json`, `docs/report.md`, `docs/report.html`; all 13 metrics with threshold and measured value; committed outputs match renderer in tests |
-| Deployment | Cloud Run min 0 / max 1, 1 vCPU / 512 MiB, WIF-only deploy, Secret Manager hook, 5 CHF budget alert, local Compose parity, optional k3d/k3s manifests, live smoke checks counts and ledger hash |
+| Deployment | Cloud Run min 0 / max 1, 1 vCPU / 512 MiB, WIF-only deploy, Secret Manager hook, 5 CHF budget alert, local Compose parity, optional k3d/k3s manifests, optional emulator-validated Azure Bicep, live smoke checks counts and ledger hash |
 | Demo UI | read-only FastAPI + Jinja2, vendored HTMX (no CDN), 39 obligations with status chips, HTMX filters, downloads and live ledger verification |
-| Lessons ledger | 20 lessons validated; `LESSONS.md` rendered in sync by CI |
+| Lessons ledger | 21 lessons validated; `LESSONS.md` rendered in sync by CI |
 | Demo pack | `attest-demo-bank-cv-screening-9007cb43`, digest `9007cb43201f37c278044ac6daa914473e61246939526674fbbe266a938bfbbc`, ledger entry `c143e99d92a929c8fb13e9114f885c917b84c354e57f63f63f2eb25963817c7a` verified |
 
 The full policy, metric definitions and rules for adding tests are in [docs/QA.md](docs/QA.md); the generated measurement page is in [docs/report.md](docs/report.md) and [docs/report.html](docs/report.html). Codecov is active since 2026-12-17 via tokenless GitHub OIDC; `codecov/patch` (90% target) is required, while the Codecov org plan does not expose a project check (same limit as the sibling Citadel repo), so `codecov/project` does not post.
@@ -143,6 +143,7 @@ Hosting and inference decisions are recorded in [ADR 0005](docs/adr/0005-gcp-clo
 - **Local parity:** `docker compose -f deploy/docker-compose.yml up --build` serves the same image at `http://127.0.0.1:8000` with read-only root, dropped capabilities and a `/tmp` tmpfs. The Compose smoke was verified on an alternate host port with the same counts and ledger hash.
 - **Inference:** live service runs `LLM_ENABLED=false` (zero model spend). `LLM_BASE_URL`, `LLM_MODEL` and token budgets are configured; `LLM_API_KEY` binds from Secret Manager once `attest-llm-api-key` exists. The deploy workflow and docs never bake or echo a key.
 - **Runbook:** [docs/deploy.md](docs/deploy.md) covers bootstrap, deploy, smoke, budget, IAM, rollback and the Cloud Run `PORT`/`/healthz` traps.
+- **Optional Azure parity (emulator-validated only):** `deploy/azure/` holds Container Apps Bicep validated against the local floci-az emulator. It is not deployed to Azure; the emulator limits (RBAC enforcement, Entra validation, ingress/TLS, real container execution) are in [deploy/azure/README.md](deploy/azure/README.md) and [ADR 0007](docs/adr/0007-azure-container-apps-emulator-parity.md).
 
 ## Reproduce
 
@@ -175,7 +176,7 @@ The demo run reproduces `attest-demo-bank-cv-screening-9007cb43`, `content_diges
 - Not a general-purpose scanner of arbitrary customer clouds or endpoints; the bundle is structured input.
 - Not multi-tenant, not authenticated, and not writable through the demo.
 - Not a local model runner: hosted inference only, opt-in, with a deterministic stub for tests, CI and the public demo.
-- Not Azure or Kubernetes first: Cloud Run is the public target, local Docker Compose is the fallback, Kubernetes manifests are optional (#23) and Azure Bicep parity is optional emulator-validated work (#11); recorded in ADR 0005.
+- Not Azure or Kubernetes first: Cloud Run is the public target, local Docker Compose is the fallback, Kubernetes manifests are optional (#23) and Azure Container Apps Bicep parity is optional emulator-validated only work (#11) in `deploy/azure/`; recorded in ADRs 0005 and 0007.
 - Not a production compliance platform or a replacement for a QMS; it is a working evidence engine with a public demo, published measurements and a priced cost per pack (0 USD for the deterministic stub).
 
 ## Security and QA gates
