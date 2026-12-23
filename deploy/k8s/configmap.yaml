@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: attest-demo-config
+  labels:
+    app: attest-demo
+data:
+  PORT: "8080"
+  ATTEST_SCENARIO: /app/scenarios/demo-bank-cv-screening
+  ATTEST_RULES: /app/rules
+  ATTEST_LEDGER: /app/data/ledger.jsonl
+  LLM_ENABLED: "false"
+  LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+  LLM_MODEL: gemini-2.5-flash
+  LLM_MAX_TOKENS_PER_RUN: "6000"
+  LLM_MAX_TOKENS_PER_DAY: "30000"
+  LLM_USAGE_FILE: /tmp/llm_usage.json

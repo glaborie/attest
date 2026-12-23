@@ -131,6 +131,16 @@ obligations, counts, narrative and ledger hash as production. Hosted narration i
 `LLM_MODEL`, `LLM_API_KEY` in your shell (never commit `.env`), or leave it off and use the stub.
 The Compose health check uses `/health`.
 
+## Optional Kubernetes (k3d/k3s)
+
+An optional local Kubernetes path lives in `deploy/k8s/`: Deployment, Service, Ingress and
+ConfigMap for the same image, with an optional Secret ref for hosted inference and no secret
+values in the repo. It is independent of the GCP Cloud Run path; see `deploy/k8s/README.md` for
+cluster creation, image import, apply, port-forward, smoke check and teardown. Verified on k3d:
+the port-forwarded service passed `smoke.py` with 39 obligations, counts 10/18/0/7/4 and ledger
+hash `c143e99d92a929c8fb13e9114f885c917b84c354e57f63f63f2eb25963817c7a`; the Traefik ingress
+served `/health` for `attest.localhost`.
+
 ## Smoke check
 
 ```bash

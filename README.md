@@ -88,7 +88,7 @@ rules + scenario + evidence manifest
 | Evaluation | Verdicts, retrieval, citations, abstention, latency, cost, gate | `src/attest/evals.py`, `evaluation/` |
 | Report | Static Markdown and HTML from one report JSON | `tools/build_report.py`, `docs/report.*` |
 | Demo | Read-only FastAPI + Jinja2 + vendored HTMX | `src/attest/web/` |
-| Deployment | Cloud Run image, WIF workflow, local Compose, smoke | `deploy/`, `.github/workflows/deploy.yml`, `docs/deploy.md` |
+| Deployment | Cloud Run image, WIF workflow, local Compose, optional k3d/k3s manifests, smoke | `deploy/`, `.github/workflows/deploy.yml`, `docs/deploy.md` |
 
 ## Measured result
 
@@ -116,7 +116,7 @@ All values below come from `evaluation/report.json` on 2026-12-18 and are render
 
 | Gate | Current (2026-12-18) |
 | --- | --- |
-| Tests | 139 passed, coverage 97.27% with branches (floor 90%, enforced by pytest-cov) |
+| Tests | 144 passed, coverage 97.27% with branches (floor 90%, enforced by pytest-cov) |
 | Mutation scenarios | 17 / 17 single-control failures produce the expected status |
 | Rule packs validated | 41 / 41 rules across EU AI Act and FINMA |
 | SAST and dependencies | Bandit 0 findings, pip-audit 0 known vulnerabilities, CodeQL on python and actions |
@@ -126,7 +126,7 @@ All values below come from `evaluation/report.json` on 2026-12-18 and are render
 | Narrative agent | deterministic stub; hosted API opt-in with token/cost budgets, retries and fail-closed result; no external network in default tests |
 | Retrieval | FTS5 BM25 over 41 rules: recall@5 0.975, top-1 0.8875, MRR 0.926; misses Q-066 and Q-076 |
 | Report page | `make report` writes `evaluation/report.json`, `docs/report.md`, `docs/report.html`; all 13 metrics with threshold and measured value; committed outputs match renderer in tests |
-| Deployment | Cloud Run min 0 / max 1, 1 vCPU / 512 MiB, WIF-only deploy, Secret Manager hook, 5 CHF budget alert, local Compose parity, live smoke checks counts and ledger hash |
+| Deployment | Cloud Run min 0 / max 1, 1 vCPU / 512 MiB, WIF-only deploy, Secret Manager hook, 5 CHF budget alert, local Compose parity, optional k3d/k3s manifests, live smoke checks counts and ledger hash |
 | Demo UI | read-only FastAPI + Jinja2, vendored HTMX (no CDN), 39 obligations with status chips, HTMX filters, downloads and live ledger verification |
 | Lessons ledger | 20 lessons validated; `LESSONS.md` rendered in sync by CI |
 | Demo pack | `attest-demo-bank-cv-screening-9007cb43`, digest `9007cb43201f37c278044ac6daa914473e61246939526674fbbe266a938bfbbc`, ledger entry `c143e99d92a929c8fb13e9114f885c917b84c354e57f63f63f2eb25963817c7a` verified |
