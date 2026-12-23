@@ -57,7 +57,7 @@ The pack also carries the verified documents and sha256 prefixes behind each `at
 ## Constraints and design choices
 
 - **Deterministic core, no model required.** The pack is a pure function of the rule packs, scenario bundle and evidence manifest. Same inputs give the same `content_digest`; tests assert it.
-- **Hosted narration only, opt-in.** Local inference is out of scope because the local machine is too tight. The deterministic `StubNarrator` writes one citation-valid sentence per finding for tests, CI and the public demo. Any OpenAI-compatible endpoint can be enabled with `LLM_ENABLED=true`, `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`; per-run and per-day token budgets are checked before the call, cost is recorded in a usage ledger, and provider failure returns `mode="unavailable"` so the deterministic pack still ships. No key ever appears in results or errors.
+- **Hosted narration only, opt-in.** Local inference (llama.cpp/vLLM) is explicitly out of scope because the local machine is too tight. The deterministic `StubNarrator` writes one citation-valid sentence per finding for tests, CI and the public demo. Any OpenAI-compatible endpoint can be enabled with `LLM_ENABLED=true`, `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`; per-run and per-day token budgets are checked before the call, cost is recorded in a usage ledger, and provider failure returns `mode="unavailable"` so the deterministic pack still ships. No key ever appears in results or errors. Decision recorded in [ADR 0006](docs/adr/0006-hosted-inference-api.md).
 - **Zero cash budget on the public demo.** Cloud Run runs min instances 0, max instances 1, 1 vCPU and 512 MiB; the live service uses the stub narrator (`LLM_ENABLED=false`); a 5 CHF monthly budget alert covers the GCP project. Local Docker Compose runs the same image for offline review.
 - **Read-only, self-contained public surface.** The demo has GET routes only, serves one scenario, loads no remote asset (HTMX 2.0.4 is vendored, CSS is local) and reports ledger state honestly when the file is missing or tampered with. The static report page in `docs/report.html` is self-contained with inline CSS and no scripts.
 - **Evidence is structured input, not arbitrary cloud telemetry.** Checkers read a manifest-backed bundle whose sha256 values are verified before evaluation. That keeps the engine deterministic and auditable; it is not a scanner of customer clouds.
@@ -135,6 +135,8 @@ The full policy, metric definitions and rules for adding tests are in [docs/QA.m
 
 ## Live demo and deployment
 
+Hosting and inference decisions are recorded in [ADR 0005](docs/adr/0005-gcp-cloud-run-and-local-docker.md) (supersedes ADR 0003: Cloud Run first, Docker Compose fallback, Kubernetes optional) and [ADR 0006](docs/adr/0006-hosted-inference-api.md) (hosted OpenAI-compatible API only, opt-in, deterministic stub default).
+
 - **Public URL:** https://attest-demo-zrwg3yd4wa-ew.a.run.app (read-only; one scenario; deterministic narrative; ledger verified per request).
 - **GCP service:** Cloud Run `attest-demo` in project `gcp-tutorials-406708`, region `europe-west1`; min instances 0, max instances 1, 1 vCPU, 512 MiB, concurrency 40, timeout 60 s; runtime service account with only logging access (plus per-secret accessor when the LLM secret exists).
 - **Deploy path:** multi-stage, non-root UID 10001 Docker image; GitHub Actions deploys with Workload Identity Federation (`id-token: write`, no stored JSON keys, provider restricted to `glaborie/attest` and `refs/heads/main`), then runs the smoke check (health, 39/10/18/0/7/4 counts, fictional disclaimer, ledger availability/verification, deterministic ledger hash).
@@ -173,7 +175,7 @@ The demo run reproduces `attest-demo-bank-cv-screening-9007cb43`, `content_diges
 - Not a general-purpose scanner of arbitrary customer clouds or endpoints; the bundle is structured input.
 - Not multi-tenant, not authenticated, and not writable through the demo.
 - Not a local model runner: hosted inference only, opt-in, with a deterministic stub for tests, CI and the public demo.
-- Not Azure or Kubernetes first: Cloud Run is the public target, local Docker Compose is the fallback, and Azure/Kubernetes parity is optional and deferred.
+- Not Azure or Kubernetes first: Cloud Run is the public target, local Docker Compose is the fallback, Kubernetes manifests are optional (#23) and Azure Bicep parity is optional emulator-validated work (#11); recorded in ADR 0005.
 - Not a production compliance platform or a replacement for a QMS; it is a working evidence engine with a public demo, published measurements and a priced cost per pack (0 USD for the deterministic stub).
 
 ## Security and QA gates
@@ -198,7 +200,7 @@ The working agreement for humans and coding agents (worktree per change, branch,
 | `evaluation/` | Golden status expectations, thresholds and the committed offline evaluation report |
 | `golden/mutations.yaml` | 17 single-control failures with the status the engine must return |
 | `docs/scope.md` | 3-week delivery plan, dated milestones, cut order, definition of done |
-| `docs/adr/` | Decision records: rule reuse, status semantics, deployment target, self-improvement |
+| `docs/adr/` | Decision records: rule reuse, status semantics, live demo target (0003, superseded by 0005), self-improvement, hosting (0005), hosted inference (0006) |
 | `docs/WORKFLOW.md`, `docs/QA.md` | Working agreement, QA policy, metric definitions and current numbers |
 | `lessons/`, `LESSONS.md` | Append-only lessons ledger and its generated human view, checked in CI |
 | `skills/` | Agent skills derived from repeated procedures |
