@@ -141,6 +141,16 @@ the port-forwarded service passed `smoke.py` with 39 obligations, counts 10/18/0
 hash `c143e99d92a929c8fb13e9114f885c917b84c354e57f63f63f2eb25963817c7a`; the Traefik ingress
 served `/health` for `attest.localhost`.
 
+## Optional Azure Container Apps parity (emulator-validated only)
+
+`deploy/azure/` holds an optional Azure Container Apps Bicep parity path for the same image. It
+is **emulator-validated only** against the local `floci-az` emulator and is not deployed to
+Azure; there is no real Azure subscription and no claim of an Azure deployment. The validation
+script refuses non-local or non-floci clouds, asserts the ARM resource shape and cleans up after
+itself. See `deploy/azure/README.md` for the runbook and exactly what the emulator cannot prove
+(RBAC enforcement, Entra validation, ingress/TLS and real container execution), and
+[ADR 0007](adr/0007-azure-container-apps-emulator-parity.md) for the decision.
+
 ## Smoke check
 
 ```bash
